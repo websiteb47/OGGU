@@ -122,7 +122,7 @@
             <div>
               <div class="flex items-center gap-2">
                 <button id="btn-g1-minus" type="button" aria-label="Decrease group 1 customers" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-xl font-bold text-stone-700 transition hover:bg-stone-100 active:scale-95">−</button>
-                <input id="input-g1-customers" type="number" min="1" max="500" step="1" value="2" class="h-12 w-full rounded-xl border border-stone-200 bg-white px-4 text-center text-2xl font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                <input id="input-g1-customers" type="number" min="1" max="500" step="1" value="1" class="h-12 w-full rounded-xl border border-stone-200 bg-white px-4 text-center text-2xl font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
                 <button id="btn-g1-plus" type="button" aria-label="Increase group 1 customers" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-xl font-bold text-stone-700 transition hover:bg-stone-100 active:scale-95">+</button>
               </div>
               <div id="g1-presets" class="mt-2.5 flex flex-wrap gap-1.5"></div>
@@ -375,13 +375,13 @@
         <div class="sticky top-24 rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
           <div class="mb-4 flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-stone-400">Bill Summary</span>
-            <span id="summary-guests-pill" class="rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-semibold text-stone-600 tabular-nums">2 guests</span>
+            <span id="summary-guests-pill" class="rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-semibold text-stone-600 tabular-nums">1 guest</span>
           </div>
 
           <!-- Big Total -->
           <div class="rounded-2xl bg-gradient-to-br from-stone-900 to-stone-800 p-5 text-white shadow-inner">
             <p class="text-xs font-medium text-stone-300">Total Payable</p>
-            <p id="out-total" class="mt-1 text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">₹720</p>
+            <p id="out-total" class="mt-1 text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">₹360</p>
             <div class="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs text-stone-300">
               <span>Per customer (avg)</span>
               <span id="out-per-customer" class="font-bold text-white tabular-nums">₹360</span>
@@ -392,8 +392,8 @@
           <dl class="mt-5 space-y-2.5 text-sm">
             <div class="rounded-xl bg-stone-50 p-3">
               <div class="flex items-center justify-between font-semibold text-stone-900">
-                <span id="sum-g1-title">Group 1 (2 guests)</span>
-                <span id="sum-g1-amt" class="tabular-nums">₹720</span>
+                <span id="sum-g1-title">Group 1 (1 guest)</span>
+                <span id="sum-g1-amt" class="tabular-nums">₹360</span>
               </div>
               <p id="sum-g1-meta" class="mt-0.5 text-xs text-stone-500 tabular-nums">7:00 PM → 7:30 PM · 30 mins</p>
             </div>
@@ -408,7 +408,7 @@
 
             <div class="flex items-center justify-between border-t border-stone-100 pt-2.5 text-stone-700">
               <dt>Subtotal</dt>
-              <dd id="out-subtotal" class="font-semibold text-stone-900 tabular-nums">₹720</dd>
+              <dd id="out-subtotal" class="font-semibold text-stone-900 tabular-nums">₹360</dd>
             </div>
             <div id="row-discount" class="hidden flex items-center justify-between text-emerald-700">
               <dt>Discount</dt>
@@ -465,7 +465,7 @@
       const wheelControllers = { g1: {}, g2: {} };
 
       const state = {
-        g1: { customers: 2, timeMode: 'manual', inTime: '19:00', outTime: '19:30', diffMinutes: 30, isOvernight: false },
+        g1: { customers: 1, timeMode: 'manual', inTime: '19:00', outTime: '19:30', diffMinutes: 30, isOvernight: false },
         g2: { customers: 0, timeMode: 'manual', inTime: '19:00', outTime: '19:30', diffMinutes: 30, isOvernight: false },
         gstEnabled: false,
         gstRate: 5,
@@ -903,7 +903,7 @@
           const nowMins = parseHHMMToMinutes(getCurrentHHMM()) || 0;
           ['g1', 'g2'].forEach((k) => {
             state[k].timeMode = 'manual';
-            state[k].customers = k === 'g1' ? 2 : 0;
+            state[k].customers = k === 'g1' ? 1 : 0;
             state[k].inTime = minutesToHHMM(nowMins - 30);
             state[k].outTime = minutesToHHMM(nowMins);
             document.getElementById('input-' + k + '-customers').value = state[k].customers;
