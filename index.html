@@ -787,11 +787,15 @@
         }
         alertEl.classList.toggle('hidden', !isTooShort);
 
+        const subPill = document.getElementById(gKey + '-subtotal-pill');
         durEl.textContent = durText;
         document.getElementById(gKey + '-overnight-badge').classList.toggle('hidden', !g.isOvernight);
         document.getElementById(gKey + '-in-readout').textContent = formatHHMM12(g.inTime);
         document.getElementById(gKey + '-out-readout').textContent = formatHHMM12(g.outTime) + (g.isOvernight ? ' (+1d)' : '');
-        document.getElementById(gKey + '-subtotal-pill').textContent = formatINR(amt);
+        subPill.textContent = isTooShort ? 'Timing less than 30 min' : formatINR(amt);
+        subPill.className = isTooShort
+          ? 'font-bold text-red-700'
+          : 'font-extrabold text-stone-900 tabular-nums';
 
         document.querySelectorAll(`.preset-cust-btn[data-group="${gKey}"]`).forEach((btn) => {
           const active = Number(btn.dataset.cust) === g.customers;
@@ -821,32 +825,50 @@
         const total = afterDiscount + gstAmount;
         const perCustomer = totalGuests > 0 ? total / totalGuests : 0;
 
+        const g1Short = state.g1.diffMinutes < MIN_DURATION_MINUTES;
+        const g2Short = state.g2.customers > 0 && state.g2.diffMinutes < MIN_DURATION_MINUTES;
+        const hasShortActive = g1Short || g2Short;
+
         document.getElementById('summary-guests-pill').textContent = totalGuests + (totalGuests === 1 ? ' guest' : ' guests');
-        document.getElementById('out-total').textContent = formatINR(total);
-        document.getElementById('out-per-customer').textContent = formatINR(perCustomer);
+
+        const totalEl = document.getElementById('out-total');
+        if (hasShortActive) {
+          totalEl.textContent = 'Timing less than 30 min';
+          totalEl.className = 'mt-1 text-2xl font-extrabold tracking-tight text-red-400 sm:text-3xl';
+          document.getElementById('out-per-customer').textContent = '—';
+        } else {
+          totalEl.textContent = formatINR(total);
+          totalEl.className = 'mt-1 text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl';
+          document.getElementById('out-per-customer').textContent = formatINR(perCustomer);
+        }
 
         document.getElementById('sum-g1-title').textContent = `Group 1 (${state.g1.customers} ${state.g1.customers === 1 ? 'guest' : 'guests'})`;
-        document.getElementById('sum-g1-amt').textContent = formatINR(r1.amt);
+        const sumG1Amt = document.getElementById('sum-g1-amt');
+        sumG1Amt.textContent = g1Short ? 'Timing less than 30 min' : formatINR(r1.amt);
+        sumG1Amt.className = g1Short ? 'text-xs font-bold text-red-600' : 'tabular-nums';
         document.getElementById('sum-g1-meta').textContent = `${r1.range} · ${r1.durText}`;
 
         const g2Box = document.getElementById('sum-g2-box');
         g2Box.classList.toggle('hidden', state.g2.customers <= 0);
         document.getElementById('sum-g2-title').textContent = `Group 2 (${state.g2.customers} ${state.g2.customers === 1 ? 'guest' : 'guests'})`;
-        document.getElementById('sum-g2-amt').textContent = formatINR(r2.amt);
+        const sumG2Amt = document.getElementById('sum-g2-amt');
+        sumG2Amt.textContent = g2Short ? 'Timing less than 30 min' : formatINR(r2.amt);
+        sumG2Amt.className = g2Short ? 'text-xs font-bold text-red-600' : 'tabular-nums';
         document.getElementById('sum-g2-meta').textContent = `${r2.range} · ${r2.durText}`;
 
-        document.getElementById('out-subtotal').textContent = formatINR(subtotal);
-        document.getElementById('row-discount').classList.toggle('hidden', appliedDiscount <= 0);
+        const subtotalEl = document.getElementById('out-subtotal');
+        subtotalEl.textContent = hasShortActive ? 'Timing less than 30 min' : formatINR(subtotal);
+        subtotalEl.className = hasShortActive ? 'text-xs font-bold text-red-600' : 'font-semibold text-stone-900 tabular-nums';
+
+        document.getElementById('row-discount').classList.toggle('hidden', hasShortActive || appliedDiscount <= 0);
         document.getElementById('out-discount').textContent = '−' + formatINR(appliedDiscount);
         document.getElementById('row-gst').classList.toggle('hidden', !state.gstEnabled);
         document.getElementById('label-gst').textContent = `GST (${state.gstRate}%)`;
-        document.getElementById('out-gst').textContent = formatINR(gstAmount);
+        document.getElementById('out-gst').textContent = hasShortActive ? '—' : formatINR(gstAmount);
 
-        const g1Short = state.g1.diffMinutes < MIN_DURATION_MINUTES;
-        const g2Short = state.g2.customers > 0 && state.g2.diffMinutes < MIN_DURATION_MINUTES;
         const summaryAlert = document.getElementById('summary-time-alert');
         const summaryAlertText = document.getElementById('summary-time-alert-text');
-        if (g1Short || g2Short) {
+        if (hasShortActive) {
           const which = g1Short && g2Short ? 'Group 1 & Group 2' : (g1Short ? 'Group 1' : 'Group 2');
           summaryAlertText.textContent = `${which}: In Time and Out Time must be at least ${MIN_DURATION_MINUTES} minutes apart. Please change the timing.`;
           summaryAlert.classList.remove('hidden');
