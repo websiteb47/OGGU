@@ -75,11 +75,75 @@
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 28%, black 72%, transparent 100%);
       mask-image: linear-gradient(to bottom, transparent 0%, black 28%, black 72%, transparent 100%);
     }
+
+    /* Thermal receipt styling (matches sample bill layout) */
+    .receipt-paper {
+      font-family: 'Courier New', Courier, monospace;
+      color: #111827;
+      background: #ffffff;
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+      padding: 18px 16px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .receipt-divider {
+      border: 0;
+      border-top: 1px dashed #9ca3af;
+      margin: 10px 0;
+    }
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .receipt-row .r-label {
+      color: #1f2937;
+    }
+    .receipt-row .r-val {
+      text-align: right;
+      white-space: nowrap;
+      color: #111827;
+    }
+    .receipt-subline {
+      font-size: 11px;
+      color: #4b5563;
+      margin-top: -1px;
+      margin-bottom: 4px;
+      padding-left: 10px;
+    }
+    #print-receipt-area {
+      display: none;
+    }
+    @media print {
+      @page {
+        margin: 4mm;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-receipt-area {
+        display: block !important;
+        width: 100%;
+      }
+      #print-receipt-area .receipt-paper {
+        max-width: 78mm;
+        padding: 4px 2px;
+        box-shadow: none !important;
+        border: 0 !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-brand-100 selection:text-brand-800">
   <!-- Header -->
-  <header class="sticky top-0 z-30 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
+  <header class="no-print sticky top-0 z-30 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="flex h-11 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-stone-200 bg-white p-0.5 shadow-sm sm:h-12 sm:w-16">
@@ -95,271 +159,53 @@
         </div>
       </div>
 
-      <div class="flex shrink-0 items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-800 sm:text-sm">
-        <span class="tabular-nums">₹12/min/guest</span>
+      <div class="flex shrink-0 items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-[11px] font-semibold text-brand-800 sm:px-3 sm:text-xs">
+        <span class="tabular-nums">Adult ₹12/min · Child ₹8/min</span>
       </div>
     </div>
   </header>
 
-  <main class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+  <main class="no-print mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      <!-- Inputs column -->
+      <!-- Left column: Entries + Adjustments + Receipt Details -->
       <div class="space-y-5 lg:col-span-7">
-        <!-- Group 1 Card -->
-        <div class="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
+        <!-- Dynamic Entries Card -->
+        <div class="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm sm:p-6">
           <div class="mb-4 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">1</span>
-              <h2 class="text-base font-bold text-stone-900 sm:text-lg">Number of Customers</h2>
+            <div>
+              <h2 class="text-base font-bold text-stone-900 sm:text-lg">Guest Entries</h2>
+              <p class="text-xs text-stone-500">Adult ₹12/min · Child ₹8/min · Min 30 mins billed</p>
             </div>
-            <button id="btn-reset-calc" type="button" class="text-xs font-semibold text-stone-500 transition-colors hover:text-brand-600">
-              Reset all
+            <button id="btn-reset-calc" type="button" class="shrink-0 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-600 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">
+              Reset
             </button>
           </div>
 
-          <div class="space-y-5">
-            <!-- Group 1 Customers -->
-            <div>
-              <div class="flex items-center gap-2">
-                <button id="btn-g1-minus" type="button" aria-label="Decrease group 1 customers" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-xl font-bold text-stone-700 transition hover:bg-stone-100 active:scale-95">−</button>
-                <input id="input-g1-customers" type="number" min="1" max="500" step="1" value="1" class="h-12 w-full rounded-xl border border-stone-200 bg-white px-4 text-center text-2xl font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
-                <button id="btn-g1-plus" type="button" aria-label="Increase group 1 customers" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-xl font-bold text-stone-700 transition hover:bg-stone-100 active:scale-95">+</button>
-              </div>
-              <div id="g1-presets" class="mt-2.5 flex flex-wrap gap-1.5"></div>
-            </div>
+          <!-- Entry Rows Container -->
+          <div id="entries-list" class="space-y-3.5"></div>
 
-            <!-- Group 1 Time Spent -->
-            <div class="border-t border-stone-100 pt-4">
-              <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                <span class="text-sm font-semibold text-stone-800">Time Spent (Group 1)</span>
-                <div class="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-0.5 text-xs font-semibold">
-                  <button id="btn-g1-mode-manual" type="button" class="rounded-md bg-white px-2.5 py-1 text-stone-900 shadow-sm transition">Manual</button>
-                  <button id="btn-g1-mode-inout" type="button" class="rounded-md px-2.5 py-1 text-stone-500 transition hover:text-stone-800">In / Out Time</button>
-                </div>
-              </div>
-
-              <!-- Group 1 Manual -->
-              <div id="wrap-g1-manual" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3">
-                  <div class="mb-2 flex items-center justify-between">
-                    <span class="text-xs font-semibold text-stone-700">In Time</span>
-                    <button id="btn-g1-manual-in-now" type="button" class="text-[11px] font-semibold text-brand-600 hover:underline">Set Now</button>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <input id="g1-manual-in-hour" type="number" min="1" max="12" step="1" inputmode="numeric" aria-label="Group 1 In Time Hour" placeholder="HH" class="h-11 w-full rounded-lg border border-stone-200 bg-white px-2 text-center text-lg font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
-                    <span class="text-lg font-bold text-stone-400">:</span>
-                    <input id="g1-manual-in-min" type="number" min="0" max="59" step="1" inputmode="numeric" aria-label="Group 1 In Time Minute" placeholder="MM" class="h-11 w-full rounded-lg border border-stone-200 bg-white px-2 text-center text-lg font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
-                    <div class="flex shrink-0 overflow-hidden rounded-lg border border-stone-200 bg-white text-xs font-bold">
-                      <button id="g1-manual-in-am" type="button" class="px-2 py-2.5 text-stone-500 transition hover:bg-stone-50">AM</button>
-                      <button id="g1-manual-in-pm" type="button" class="border-l border-stone-200 bg-brand-600 px-2 py-2.5 text-white transition">PM</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3">
-                  <div class="mb-2 flex items-center justify-between">
-                    <span class="text-xs font-semibold text-stone-700">Out Time</span>
-                    <button id="btn-g1-manual-out-now" type="button" class="text-[11px] font-semibold text-brand-600 hover:underline">Set Now</button>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <input id="g1-manual-out-hour" type="number" min="1" max="12" step="1" inputmode="numeric" aria-label="Group 1 Out Time Hour" placeholder="HH" class="h-11 w-full rounded-lg border border-stone-200 bg-white px-2 text-center text-lg font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
-                    <span class="text-lg font-bold text-stone-400">:</span>
-                    <input id="g1-manual-out-min" type="number" min="0" max="59" step="1" inputmode="numeric" aria-label="Group 1 Out Time Minute" placeholder="MM" class="h-11 w-full rounded-lg border border-stone-200 bg-white px-2 text-center text-lg font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
-                    <div class="flex shrink-0 overflow-hidden rounded-lg border border-stone-200 bg-white text-xs font-bold">
-                      <button id="g1-manual-out-am" type="button" class="px-2 py-2.5 text-stone-500 transition hover:bg-stone-50">AM</button>
-                      <button id="g1-manual-out-pm" type="button" class="border-l border-stone-200 bg-brand-600 px-2 py-2.5 text-white transition">PM</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Group 1 Scroll Wheel -->
-              <div id="wrap-g1-inout" class="hidden grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-2.5">
-                  <div class="mb-1.5 flex items-center justify-between px-1">
-                    <span class="text-xs font-semibold text-stone-700">In: <span id="g1-in-readout" class="font-bold text-brand-700 tabular-nums">7:00 PM</span></span>
-                    <button id="btn-g1-wheel-in-now" type="button" class="text-[11px] font-semibold text-brand-600 hover:underline">Set Now</button>
-                  </div>
-                  <div id="wheel-g1-in" class="relative grid h-[108px] grid-cols-3 overflow-hidden rounded-lg border border-stone-200 bg-white">
-                    <div class="pointer-events-none absolute inset-x-1.5 top-1/2 h-[36px] -translate-y-1/2 rounded-md border border-brand-200 bg-brand-50/80"></div>
-                    <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="hour" aria-label="Group 1 In Hour"></div>
-                    <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="minute" aria-label="Group 1 In Minute"></div>
-                    <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="ampm" aria-label="Group 1 In AM or PM"></div>
-                  </div>
-                </div>
-                <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-2.5">
-                  <div class="mb-1.5 flex items-center justify-between px-1">
-                    <span class="text-xs font-semibold text-stone-700">Out: <span id="g1-out-readout" class="font-bold text-brand-700 tabular-nums">7:30 PM</span></span>
-                    <button id="btn-g1-wheel-out-now" type="button" class="text-[11px] font-semibold text-brand-600 hover:underline">Set Now</button>
-                  </div>
-                  <div id="wheel-g1-out" class="relative grid h-[108px] grid-cols-3 overflow-hidden rounded-lg border border-stone-200 bg-white">
-                    <div class="pointer-events-none absolute inset-x-1.5 top-1/2 h-[36px] -translate-y-1/2 rounded-md border border-brand-200 bg-brand-50/80"></div>
-                    <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="hour" aria-label="Group 1 Out Hour"></div>
-                    <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="minute" aria-label="Group 1 Out Minute"></div>
-                    <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="ampm" aria-label="Group 1 Out AM or PM"></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Group 1 Calculated Bar -->
-              <div id="g1-diff-bar" class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-200/70 bg-brand-50/70 px-3.5 py-2 text-xs">
-                <span id="g1-diff-label" class="font-medium text-brand-900">Group 1 Difference</span>
-                <div class="flex items-center gap-2">
-                  <span id="g1-overnight-badge" class="hidden rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold text-amber-900">+1 day</span>
-                  <span id="g1-duration-human" class="font-extrabold text-brand-700 tabular-nums">30 mins</span>
-                  <span class="text-stone-300">|</span>
-                  <span id="g1-subtotal-pill" class="font-extrabold text-stone-900 tabular-nums">₹360</span>
-                </div>
-              </div>
-              <div id="g1-time-alert" role="alert" class="hidden mt-2 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
-                <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
-                </svg>
-                <span>Minimum duration is 30 minutes. Please change the In Time or Out Time.</span>
-              </div>
-
-              <div class="mt-2.5 flex flex-wrap gap-2">
-                <button type="button" data-g="g1" data-preset-min="15" class="preset-min rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">15 min</button>
-                <button type="button" data-g="g1" data-preset-min="30" class="preset-min rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">30 min</button>
-                <button type="button" data-g="g1" data-preset-min="45" class="preset-min rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">45 min</button>
-                <button type="button" data-g="g1" data-preset-min="60" class="preset-min rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">1 hr</button>
-                <button type="button" data-g="g1" data-preset-min="90" class="preset-min rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">1.5 hrs</button>
-                <button type="button" data-g="g1" data-preset-min="120" class="preset-min rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">2 hrs</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Group 2 Card -->
-        <div class="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
-          <div class="mb-4 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-stone-800 text-xs font-bold text-white">2</span>
-              <h2 class="text-base font-bold text-stone-900 sm:text-lg">Additional Customers</h2>
-            </div>
-            <span class="text-xs text-stone-500">Optional 2nd group</span>
-          </div>
-
-          <div class="space-y-5">
-            <!-- Group 2 Customers -->
-            <div>
-              <div class="flex items-center gap-2">
-                <button id="btn-g2-minus" type="button" aria-label="Decrease group 2 customers" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-xl font-bold text-stone-700 transition hover:bg-stone-100 active:scale-95">−</button>
-                <input id="input-g2-customers" type="number" min="0" max="500" step="1" value="0" class="h-12 w-full rounded-xl border border-stone-200 bg-white px-4 text-center text-2xl font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
-                <button id="btn-g2-plus" type="button" aria-label="Increase group 2 customers" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-xl font-bold text-stone-700 transition hover:bg-stone-100 active:scale-95">+</button>
-              </div>
-              <div id="g2-presets" class="mt-2.5 flex flex-wrap gap-1.5"></div>
-            </div>
-
-            <!-- Group 2 Time Spent -->
-            <div class="border-t border-stone-100 pt-4">
-              <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                <span class="text-sm font-semibold text-stone-800">Time Spent (Group 2)</span>
-                <div class="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-0.5 text-xs font-semibold">
-                  <button id="btn-g2-mode-manual" type="button" class="rounded-md bg-white px-2.5 py-1 text-stone-900 shadow-sm transition">Manual</button>
-                  <button id="btn-g2-mode-inout" type="button" class="rounded-md px-2.5 py-1 text-stone-500 transition hover:text-stone-800">In / Out Time</button>
-                </div>
-              </div>
-
-              <!-- Group 2 Manual -->
-              <div id="wrap-g2-manual" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3">
-                  <div class="mb-2 flex items-center justify-between">
-                    <span class="text-xs font-semibold text-stone-700">In Time</span>
-                    <button id="btn-g2-manual-in-now" type="button" class="text-[11px] font-semibold text-brand-600 hover:underline">Set Now</button>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <input id="g2-manual-in-hour" type="number" min="1" max="12" step="1" inputmode="numeric" aria-label="Group 2 In Time Hour" placeholder="HH" class="h-11 w-full rounded-lg border border-stone-200 bg-white px-2 text-center text-lg font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
-                    <span class="text-lg font-bold text-stone-400">:</span>
-                    <input id="g2-manual-in-min" type="number" min="0" max="59" step="1" inputmode="numeric" aria-label="Group 2 In Time Minute" placeholder="MM" class="h-11 w-full rounded-lg border border-stone-200 bg-white px-2 text-center text-lg font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
-                    <div class="flex shrink-0 overflow-hidden rounded-lg border border-stone-200 bg-white text-xs font-bold">
-                      <button id="g2-manual-in-am" type="button" class="px-2 py-2.5 text-stone-500 transition hover:bg-stone-50">AM</button>
-                      <button id="g2-manual-in-pm" type="button" class="border-l border-stone-200 bg-brand-600 px-2 py-2.5 text-white transition">PM</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-3">
-                  <div class="mb-2 flex items-center justify-between">
-                    <span class="text-xs font-semibold text-stone-700">Out Time</span>
-                    <button id="btn-g2-manual-out-now" type="button" class="text-[11px] font-semibold text-brand-600 hover:underline">Set Now</button>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <input id="g2-manual-out-hour" type="number" min="1" max="12" step="1" inputmode="numeric" aria-label="Group 2 Out Time Hour" placeholder="HH" class="h-11 w-full rounded-lg border border-stone-200 bg-white px-2 text-center text-lg font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
-                    <span class="text-lg font-bold text-stone-400">:</span>
-                    <input id="g2-manual-out-min" type="number" min="0" max="59" step="1" inputmode="numeric" aria-label="Group 2 Out Time Minute" placeholder="MM" class="h-11 w-full rounded-lg border border-stone-200 bg-white px-2 text-center text-lg font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
-                    <div class="flex shrink-0 overflow-hidden rounded-lg border border-stone-200 bg-white text-xs font-bold">
-                      <button id="g2-manual-out-am" type="button" class="px-2 py-2.5 text-stone-500 transition hover:bg-stone-50">AM</button>
-                      <button id="g2-manual-out-pm" type="button" class="border-l border-stone-200 bg-brand-600 px-2 py-2.5 text-white transition">PM</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Group 2 Scroll Wheel -->
-              <div id="wrap-g2-inout" class="hidden grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-2.5">
-                  <div class="mb-1.5 flex items-center justify-between px-1">
-                    <span class="text-xs font-semibold text-stone-700">In: <span id="g2-in-readout" class="font-bold text-brand-700 tabular-nums">7:00 PM</span></span>
-                    <button id="btn-g2-wheel-in-now" type="button" class="text-[11px] font-semibold text-brand-600 hover:underline">Set Now</button>
-                  </div>
-                  <div id="wheel-g2-in" class="relative grid h-[108px] grid-cols-3 overflow-hidden rounded-lg border border-stone-200 bg-white">
-                    <div class="pointer-events-none absolute inset-x-1.5 top-1/2 h-[36px] -translate-y-1/2 rounded-md border border-brand-200 bg-brand-50/80"></div>
-                    <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="hour" aria-label="Group 2 In Hour"></div>
-                    <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="minute" aria-label="Group 2 In Minute"></div>
-                    <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="ampm" aria-label="Group 2 In AM or PM"></div>
-                  </div>
-                </div>
-                <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-2.5">
-                  <div class="mb-1.5 flex items-center justify-between px-1">
-                    <span class="text-xs font-semibold text-stone-700">Out: <span id="g2-out-readout" class="font-bold text-brand-700 tabular-nums">7:30 PM</span></span>
-                    <button id="btn-g2-wheel-out-now" type="button" class="text-[11px] font-semibold text-brand-600 hover:underline">Set Now</button>
-                  </div>
-                  <div id="wheel-g2-out" class="relative grid h-[108px] grid-cols-3 overflow-hidden rounded-lg border border-stone-200 bg-white">
-                    <div class="pointer-events-none absolute inset-x-1.5 top-1/2 h-[36px] -translate-y-1/2 rounded-md border border-brand-200 bg-brand-50/80"></div>
-                    <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="hour" aria-label="Group 2 Out Hour"></div>
-                    <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="minute" aria-label="Group 2 Out Minute"></div>
-                    <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="ampm" aria-label="Group 2 Out AM or PM"></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Group 2 Calculated Bar -->
-              <div id="g2-diff-bar" class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs">
-                <span id="g2-diff-label" class="font-medium text-stone-700">Group 2 Difference</span>
-                <div class="flex items-center gap-2">
-                  <span id="g2-overnight-badge" class="hidden rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold text-amber-900">+1 day</span>
-                  <span id="g2-duration-human" class="font-extrabold text-stone-800 tabular-nums">30 mins</span>
-                  <span class="text-stone-300">|</span>
-                  <span id="g2-subtotal-pill" class="font-extrabold text-stone-900 tabular-nums">₹0</span>
-                </div>
-              </div>
-              <div id="g2-time-alert" role="alert" class="hidden mt-2 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
-                <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
-                </svg>
-                <span>Minimum duration is 30 minutes. Please change the In Time or Out Time.</span>
-              </div>
-
-              <div class="mt-2.5 flex flex-wrap gap-2">
-                <button type="button" data-g="g2" data-preset-min="15" class="preset-min rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">15 min</button>
-                <button type="button" data-g="g2" data-preset-min="30" class="preset-min rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">30 min</button>
-                <button type="button" data-g="g2" data-preset-min="45" class="preset-min rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">45 min</button>
-                <button type="button" data-g="g2" data-preset-min="60" class="preset-min rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">1 hr</button>
-                <button type="button" data-g="g2" data-preset-min="90" class="preset-min rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">1.5 hrs</button>
-                <button type="button" data-g="g2" data-preset-min="120" class="preset-min rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">2 hrs</button>
-              </div>
-            </div>
+          <!-- Add Row Buttons -->
+          <div class="mt-4 grid grid-cols-2 gap-2.5">
+            <button id="btn-add-adult" type="button" class="flex items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-3 py-3 text-xs font-bold text-brand-800 transition hover:border-brand-400 hover:bg-brand-100 active:scale-[0.98] sm:text-sm">
+              <span class="text-base leading-none">+</span>
+              <span>Add Adult</span>
+              <span class="hidden text-[11px] font-semibold text-brand-600 sm:inline">(₹12/m)</span>
+            </button>
+            <button id="btn-add-child" type="button" class="flex items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-3 text-xs font-bold text-sky-800 transition hover:border-sky-400 hover:bg-sky-100 active:scale-[0.98] sm:text-sm">
+              <span class="text-base leading-none">+</span>
+              <span>Add Child</span>
+              <span class="hidden text-[11px] font-semibold text-sky-600 sm:inline">(₹8/m)</span>
+            </button>
           </div>
         </div>
 
         <!-- Adjustments Card -->
-        <div class="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm">
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm sm:p-5">
+          <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div class="flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2.5">
               <div>
                 <p class="text-xs font-semibold text-stone-800">Add GST</p>
-                <p class="text-[11px] text-stone-500">5% restaurant tax</p>
+                <p class="text-[11px] text-stone-500">Split as CGST + SGST</p>
               </div>
               <div class="flex items-center gap-2">
                 <input id="input-gst-rate" type="number" min="0" max="28" step="0.5" value="5" aria-label="GST percentage" class="h-8 w-14 rounded-lg border border-stone-200 bg-white px-2 text-center text-xs font-bold text-stone-800 tabular-nums focus:border-brand-500 focus:outline-none" />
@@ -372,7 +218,7 @@
             </div>
 
             <div class="flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2.5">
-              <label for="input-discount" class="text-xs font-semibold text-stone-800 whitespace-nowrap">Discount (₹)</label>
+              <label for="input-discount" class="whitespace-nowrap text-xs font-semibold text-stone-800">Discount (₹)</label>
               <div class="relative w-28">
                 <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-400">₹</span>
                 <input id="input-discount" type="number" min="0" step="1" value="0" class="h-8 w-full rounded-lg border border-stone-200 bg-white pl-6 pr-2 text-right text-sm font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none" />
@@ -380,14 +226,53 @@
             </div>
           </div>
         </div>
+
+        <!-- Bill / Receipt Details Card -->
+        <div class="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm sm:p-5">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-stone-900">Receipt Details</h3>
+            <span class="text-[11px] text-stone-500">Shown on printed bill</span>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label for="input-customer-name" class="mb-1 block text-xs font-semibold text-stone-700">Customer Name</label>
+              <input id="input-customer-name" type="text" placeholder="Optional" class="h-9 w-full rounded-lg border border-stone-200 bg-stone-50/60 px-3 text-xs font-medium text-stone-900 placeholder:text-stone-400 focus:border-brand-500 focus:bg-white focus:outline-none" />
+            </div>
+            <div>
+              <label for="input-table-no" class="mb-1 block text-xs font-semibold text-stone-700">Table Number</label>
+              <input id="input-table-no" type="text" placeholder="Optional" class="h-9 w-full rounded-lg border border-stone-200 bg-stone-50/60 px-3 text-xs font-medium text-stone-900 placeholder:text-stone-400 focus:border-brand-500 focus:bg-white focus:outline-none" />
+            </div>
+            <div>
+              <label for="input-payment-mode" class="mb-1 block text-xs font-semibold text-stone-700">Payment Mode</label>
+              <select id="input-payment-mode" class="h-9 w-full rounded-lg border border-stone-200 bg-stone-50/60 px-3 text-xs font-medium text-stone-900 focus:border-brand-500 focus:bg-white focus:outline-none">
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+              </select>
+            </div>
+            <div>
+              <label for="input-receipt-no" class="mb-1 block text-xs font-semibold text-stone-700">Receipt No</label>
+              <div class="flex gap-1.5">
+                <input id="input-receipt-no" type="text" class="h-9 w-full rounded-lg border border-stone-200 bg-stone-50/60 px-3 text-xs font-semibold text-stone-900 tabular-nums focus:border-brand-500 focus:bg-white focus:outline-none" />
+                <button id="btn-new-receipt-no" type="button" class="shrink-0 rounded-lg border border-stone-200 bg-stone-50 px-2.5 text-[11px] font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">New</button>
+              </div>
+            </div>
+          </div>
+          <details class="mt-3 rounded-xl border border-stone-200/80 bg-stone-50/60 px-3 py-2">
+            <summary class="cursor-pointer select-none text-xs font-semibold text-stone-600 hover:text-stone-900">Restaurant phone (optional)</summary>
+            <div class="mt-2.5">
+              <input id="input-rest-phone" type="text" placeholder="Phone number" class="h-9 w-full rounded-lg border border-stone-200 bg-white px-3 text-xs text-stone-900 placeholder:text-stone-400 focus:border-brand-500 focus:outline-none" />
+            </div>
+          </details>
+        </div>
       </div>
 
-      <!-- Summary column -->
+      <!-- Right column: Bill Summary -->
       <div class="lg:col-span-5">
         <div class="sticky top-24 rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
-          <div class="mb-4 flex items-center justify-between">
+          <div class="mb-4 flex items-center justify-between gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-stone-400">Bill Summary</span>
-            <span id="summary-guests-pill" class="rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-semibold text-stone-600 tabular-nums">1 guest</span>
+            <span id="summary-guests-pill" class="rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-semibold text-stone-600 tabular-nums">1 adult</span>
           </div>
 
           <!-- Big Total -->
@@ -395,37 +280,23 @@
             <p class="text-xs font-medium text-stone-300">Total Payable</p>
             <p id="out-total" class="mt-1 text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">₹360</p>
             <div class="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs text-stone-300">
-              <span>Per customer (avg)</span>
+              <span>Per guest (avg)</span>
               <span id="out-per-customer" class="font-bold text-white tabular-nums">₹360</span>
             </div>
           </div>
 
-          <div id="summary-time-alert" role="alert" class="hidden mt-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700">
-            <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <div id="summary-time-alert" role="status" class="hidden mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800">
+            <svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
             </svg>
-            <span id="summary-time-alert-text">In Time and Out Time must be at least 30 minutes apart. Please change the timing.</span>
+            <span id="summary-time-alert-text">Below 30 mins — minimum 30 mins price applied.</span>
           </div>
 
-          <!-- Breakdown list -->
-          <dl class="mt-5 space-y-2.5 text-sm">
-            <div class="rounded-xl bg-stone-50 p-3">
-              <div class="flex items-center justify-between font-semibold text-stone-900">
-                <span id="sum-g1-title">Group 1 (1 guest)</span>
-                <span id="sum-g1-amt" class="tabular-nums">₹360</span>
-              </div>
-              <p id="sum-g1-meta" class="mt-0.5 text-xs text-stone-500 tabular-nums">7:00 PM → 7:30 PM · 30 mins</p>
-            </div>
+          <!-- Row-by-row breakdown -->
+          <div id="summary-rows" class="mt-4 space-y-2"></div>
 
-            <div id="sum-g2-box" class="hidden rounded-xl bg-stone-50 p-3">
-              <div class="flex items-center justify-between font-semibold text-stone-900">
-                <span id="sum-g2-title">Group 2 (0 guests)</span>
-                <span id="sum-g2-amt" class="tabular-nums">₹0</span>
-              </div>
-              <p id="sum-g2-meta" class="mt-0.5 text-xs text-stone-500 tabular-nums">7:00 PM → 7:30 PM · 30 mins</p>
-            </div>
-
-            <div class="flex items-center justify-between border-t border-stone-100 pt-2.5 text-stone-700">
+          <dl class="mt-4 space-y-2 border-t border-stone-100 pt-3 text-sm">
+            <div class="flex items-center justify-between text-stone-700">
               <dt>Subtotal</dt>
               <dd id="out-subtotal" class="font-semibold text-stone-900 tabular-nums">₹360</dd>
             </div>
@@ -433,29 +304,58 @@
               <dt>Discount</dt>
               <dd id="out-discount" class="font-semibold tabular-nums">−₹0</dd>
             </div>
-            <div id="row-gst" class="hidden flex items-center justify-between text-stone-600">
-              <dt id="label-gst">GST (5%)</dt>
-              <dd id="out-gst" class="font-semibold text-stone-900 tabular-nums">₹0</dd>
+            <div id="row-cgst" class="hidden flex items-center justify-between text-stone-600">
+              <dt id="label-cgst">CGST (2.5%)</dt>
+              <dd id="out-cgst" class="font-semibold text-stone-900 tabular-nums">₹0</dd>
+            </div>
+            <div id="row-sgst" class="hidden flex items-center justify-between text-stone-600">
+              <dt id="label-sgst">SGST (2.5%)</dt>
+              <dd id="out-sgst" class="font-semibold text-stone-900 tabular-nums">₹0</dd>
             </div>
           </dl>
+
+          <!-- Print Actions -->
+          <div class="mt-5 grid grid-cols-2 gap-2.5">
+            <button id="btn-preview-bill" type="button" class="flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-xs font-bold text-stone-800 transition hover:border-stone-300 hover:bg-stone-50 active:scale-[0.98] sm:text-sm">
+              <svg class="h-4 w-4 text-stone-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+              </svg>
+              Preview
+            </button>
+            <button id="btn-print-bill" type="button" class="flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.98] sm:text-sm">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              Print Bill
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Quick Reference Table (1 to 4 guests only) -->
+      <!-- Quick Rate Chart -->
       <div class="lg:col-span-12">
-        <div class="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
+        <div class="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm sm:p-6">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-bold text-stone-900 sm:text-base">Quick Rate Chart</h3>
-              <p class="text-xs text-stone-500">Tap any cell to load into Group 1 (₹12/min/guest)</p>
+              <p id="rate-chart-subtitle" class="text-xs text-stone-500">Tap any cell to set count &amp; duration (*min 30 mins billed)</p>
+            </div>
+            <div class="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-0.5 text-xs font-semibold">
+              <button id="btn-chart-adult" type="button" class="rounded-md bg-white px-2.5 py-1 text-stone-900 shadow-sm transition">Adults (₹12/min)</button>
+              <button id="btn-chart-child" type="button" class="rounded-md px-2.5 py-1 text-stone-500 transition hover:text-stone-800">Children (₹8/min)</button>
             </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full min-w-[480px] border-collapse text-left text-sm">
               <thead>
                 <tr class="border-b border-stone-200 text-xs font-semibold uppercase tracking-wide text-stone-500">
-                  <th class="py-2.5 pr-3">Guests</th>
-                  <th class="px-2 py-2.5 text-right">15 min</th>
+                  <th id="rate-chart-col-label" class="py-2.5 pr-3">Adults</th>
+                  <th class="px-2 py-2.5 text-right">15 min*</th>
                   <th class="px-2 py-2.5 text-right">30 min</th>
                   <th class="px-2 py-2.5 text-right">45 min</th>
                   <th class="px-2 py-2.5 text-right">1 hr</th>
@@ -471,26 +371,103 @@
     </div>
   </main>
 
+  <!-- Receipt Preview Modal -->
+  <div id="receipt-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+    <div class="flex max-h-[92vh] w-full max-w-sm flex-col overflow-hidden rounded-2xl bg-stone-100 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-stone-200 bg-white px-4 py-3">
+        <h3 id="receipt-modal-title" class="text-sm font-bold text-stone-900">Bill Preview</h3>
+        <button id="btn-close-modal" type="button" aria-label="Close preview" class="flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 transition hover:bg-stone-100 hover:text-stone-900">✕</button>
+      </div>
+      <div class="overflow-y-auto p-4">
+        <div id="modal-receipt-content" class="rounded-lg border border-stone-200 bg-white shadow-sm"></div>
+      </div>
+      <div class="flex gap-2 border-t border-stone-200 bg-white px-4 py-3">
+        <button id="btn-modal-close" type="button" class="flex-1 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-700 transition hover:bg-stone-50">Close</button>
+        <button id="btn-modal-print" type="button" class="flex-1 rounded-xl bg-brand-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-700">Print Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print-only Receipt Area -->
+  <div id="print-receipt-area"></div>
+
   <!-- Toast Notification -->
-  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-3 rounded-xl bg-stone-900 px-4 py-2.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-all duration-200 sm:text-sm"></div>
+  <div id="toast" class="no-print pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-3 rounded-xl bg-stone-900 px-4 py-2.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-all duration-200 sm:text-sm"></div>
 
   <script>
     (function () {
-      const RATE_PER_MIN = 12;
+      const RATE_ADULT = 12;
+      const RATE_CHILD = 8;
       const MIN_DURATION_MINUTES = 30;
       const WHEEL_ITEM_H = 36;
+      const PRESET_DURATIONS = [
+        { label: '15m', mins: 15 },
+        { label: '30m', mins: 30 },
+        { label: '45m', mins: 45 },
+        { label: '1h', mins: 60 },
+        { label: '1.5h', mins: 90 },
+        { label: '2h', mins: 120 },
+      ];
       const wheelHours = Array.from({ length: 12 }, (_, i) => String(i + 1));
       const wheelMinutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
       const wheelAmPm = ['AM', 'PM'];
-      const wheelControllers = { g1: {}, g2: {} };
+      const wheelControllers = {};
+
+      const RESTAURANT_ADDRESS = 'SINGAVARAM';
+      const LS_KEY_SEQ = 'oggu_receipt_seq_v1';
+      const LS_KEY_PHONE = 'oggu_rest_phone_v1';
+
+      function loadLS(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveLS(key, val) {
+        try {
+          localStorage.setItem(key, val);
+        } catch {}
+      }
+
+      function generateReceiptNo() {
+        const next = Math.max(1001, (parseInt(loadLS(LS_KEY_SEQ, '1000'), 10) || 1000) + 1);
+        saveLS(LS_KEY_SEQ, String(next));
+        return 'R-' + next;
+      }
+
+      let nextRowId = 1;
 
       const state = {
-        g1: { customers: 1, timeMode: 'manual', inTime: '19:00', outTime: '19:30', diffMinutes: 30, isOvernight: false },
-        g2: { customers: 0, timeMode: 'manual', inTime: '19:00', outTime: '19:30', diffMinutes: 30, isOvernight: false },
+        rows: [],
         gstEnabled: false,
         gstRate: 5,
         discount: 0,
+        chartType: 'adult',
+        receipt: {
+          customerName: '',
+          tableNo: '',
+          paymentMode: 'Cash',
+          receiptNo: generateReceiptNo(),
+          restPhone: loadLS(LS_KEY_PHONE, ''),
+        },
       };
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getTodayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
 
       function getCurrentHHMM() {
         const now = new Date();
@@ -515,9 +492,7 @@
         const safe = parseHHMMToMinutes(str) ?? 0;
         const h24 = Math.floor(safe / 60) % 24;
         const m = safe % 60;
-        const ampm = h24 >= 12 ? 'PM' : 'AM';
-        const h12 = h24 % 12 || 12;
-        return { h12, m, ampm };
+        return { h12: h24 % 12 || 12, m, ampm: h24 >= 12 ? 'PM' : 'AM' };
       }
 
       function joinHHMM(h12, m, ampm) {
@@ -542,6 +517,14 @@
         });
       }
 
+      function formatINRFixed(amount) {
+        const num = Number.isFinite(amount) ? amount : 0;
+        return '₹' + num.toLocaleString('en-IN', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      }
+
       function formatMinutesHuman(totalMins) {
         const m = Math.max(0, totalMins);
         const hrs = Math.floor(m / 60);
@@ -551,92 +534,78 @@
         return hrs + 'h ' + rem + 'm';
       }
 
-      function showToast(msg, isAlert = false) {
+      function showToast(msg, isAmber = false) {
         const el = document.getElementById('toast');
         el.textContent = msg;
-        el.classList.toggle('bg-red-600', isAlert);
-        el.classList.toggle('bg-stone-900', !isAlert);
+        el.classList.toggle('bg-amber-600', isAmber);
+        el.classList.toggle('bg-stone-900', !isAmber);
         el.classList.remove('opacity-0', 'translate-y-3');
         el.classList.add('opacity-100', 'translate-y-0');
         clearTimeout(showToast._t);
         showToast._t = setTimeout(() => {
           el.classList.add('opacity-0', 'translate-y-3');
           el.classList.remove('opacity-100', 'translate-y-0');
-        }, isAlert ? 3500 : 2000);
+        }, isAmber ? 2800 : 2000);
       }
 
-      function alertIfTooShort(gKey) {
-        if (state[gKey].diffMinutes < MIN_DURATION_MINUTES) {
-          const label = gKey === 'g1' ? 'Group 1' : 'Group 2';
-          showToast(`${label}: In Time and Out Time must be at least ${MIN_DURATION_MINUTES} minutes apart. Please change timing.`, true);
-        }
-      }
-
-      function computeDiff(gKey) {
-        const g = state[gKey];
-        const inM = parseHHMMToMinutes(g.inTime);
-        const outM = parseHHMMToMinutes(g.outTime);
+      function computeRowDiff(row) {
+        const inM = parseHHMMToMinutes(row.inTime);
+        const outM = parseHHMMToMinutes(row.outTime);
         if (inM === null || outM === null) {
-          g.diffMinutes = 0;
-          g.isOvernight = false;
+          row.diffMinutes = 0;
+          row.isOvernight = false;
           return;
         }
         let diff = outM - inM;
         if (diff < 0) {
           diff += 1440;
-          g.isOvernight = true;
+          row.isOvernight = true;
         } else {
-          g.isOvernight = false;
+          row.isOvernight = false;
         }
-        g.diffMinutes = diff;
+        row.diffMinutes = diff;
       }
 
-      function setAmPmButtons(prefix, ampm) {
-        const amBtn = document.getElementById(prefix + '-am');
-        const pmBtn = document.getElementById(prefix + '-pm');
-        const isAM = ampm === 'AM';
-        amBtn.className = isAM
-          ? 'bg-brand-600 px-2 py-2.5 text-white transition'
-          : 'px-2 py-2.5 text-stone-500 transition hover:bg-stone-50';
-        pmBtn.className = !isAM
-          ? 'border-l border-stone-200 bg-brand-600 px-2 py-2.5 text-white transition'
-          : 'border-l border-stone-200 px-2 py-2.5 text-stone-500 transition hover:bg-stone-50';
+      function calcRowBilling(row) {
+        const rate = row.type === 'child' ? RATE_CHILD : RATE_ADULT;
+        const count = Math.max(0, row.count);
+        const isMinBilled = row.diffMinutes < MIN_DURATION_MINUTES;
+        const billedMinutes = isMinBilled ? MIN_DURATION_MINUTES : row.diffMinutes;
+        const amt = count * billedMinutes * rate;
+        const actualDurText = row.diffMinutes >= 60
+          ? formatMinutesHuman(row.diffMinutes) + ' (' + row.diffMinutes + 'm)'
+          : formatMinutesHuman(row.diffMinutes);
+        const range = formatHHMM12(row.inTime) + ' → ' + formatHHMM12(row.outTime) + (row.isOvernight ? ' (+1d)' : '');
+        return { rate, count, isMinBilled, billedMinutes, amt, actualDurText, range };
       }
 
-      function syncManualInputs(gKey) {
-        const g = state[gKey];
-        const inP = splitHHMM(g.inTime);
-        document.getElementById(gKey + '-manual-in-hour').value = inP.h12;
-        document.getElementById(gKey + '-manual-in-min').value = String(inP.m).padStart(2, '0');
-        setAmPmButtons(gKey + '-manual-in', inP.ampm);
-
-        const outP = splitHHMM(g.outTime);
-        document.getElementById(gKey + '-manual-out-hour').value = outP.h12;
-        document.getElementById(gKey + '-manual-out-min').value = String(outP.m).padStart(2, '0');
-        setAmPmButtons(gKey + '-manual-out', outP.ampm);
+      function createRow(type, count = 1, durationMins = 30) {
+        const nowMins = parseHHMMToMinutes(getCurrentHHMM()) || 0;
+        const row = {
+          id: nextRowId++,
+          type: type === 'child' ? 'child' : 'adult',
+          count,
+          timeMode: 'manual',
+          inTime: minutesToHHMM(nowMins - durationMins),
+          outTime: minutesToHHMM(nowMins),
+          diffMinutes: durationMins,
+          isOvernight: false,
+        };
+        computeRowDiff(row);
+        return row;
       }
 
-      function readManualInputs(gKey, which) {
-        const hEl = document.getElementById(gKey + '-manual-' + which + '-hour');
-        const mEl = document.getElementById(gKey + '-manual-' + which + '-min');
-        const isAM = document.getElementById(gKey + '-manual-' + which + '-am').classList.contains('bg-brand-600');
-        const hVal = parseInt(hEl.value, 10);
-        const mVal = parseInt(mEl.value, 10);
-        if (!Number.isFinite(hVal) || hVal < 1 || hVal > 12) return;
-        const safeM = Number.isFinite(mVal) ? Math.max(0, Math.min(59, mVal)) : 0;
-        const hhmm = joinHHMM(hVal, safeM, isAM ? 'AM' : 'PM');
-        if (which === 'in') state[gKey].inTime = hhmm;
-        else state[gKey].outTime = hhmm;
-        if (wheelControllers[gKey][which]) wheelControllers[gKey][which].setValue(hhmm, false);
-        computeDiff(gKey);
-        renderAll();
+      function toastIfMinBilled(row) {
+        if (row.count > 0 && row.diffMinutes < MIN_DURATION_MINUTES) {
+          const label = row.type === 'child' ? 'Child' : 'Adult';
+          showToast(`${label} row: Minimum ${MIN_DURATION_MINUTES} mins billed (actual: ${formatMinutesHuman(row.diffMinutes)})`, true);
+        }
       }
 
-      function createTimeWheel(containerId, initialHHMM, onChange) {
-        const root = document.getElementById(containerId);
-        const colH = root.querySelector('[data-wheel-part="hour"]');
-        const colM = root.querySelector('[data-wheel-part="minute"]');
-        const colA = root.querySelector('[data-wheel-part="ampm"]');
+      function createTimeWheel(rootEl, initialHHMM, onChange) {
+        const colH = rootEl.querySelector('[data-wheel-part="hour"]');
+        const colM = rootEl.querySelector('[data-wheel-part="minute"]');
+        const colA = rootEl.querySelector('[data-wheel-part="ampm"]');
         const current = splitHHMM(initialHHMM);
         let programmatic = false;
         const timers = {};
@@ -709,350 +678,699 @@
         return { setValue };
       }
 
-      function applyPresetMinutes(gKey, total) {
-        if (total < MIN_DURATION_MINUTES) {
-          const label = gKey === 'g1' ? 'Group 1' : 'Group 2';
-          showToast(`${label}: Minimum duration is ${MIN_DURATION_MINUTES} minutes. Please choose 30 min or more.`, true);
-          return false;
-        }
-        const g = state[gKey];
-        const inM = parseHHMMToMinutes(g.inTime);
-        if (inM !== null) {
-          g.outTime = minutesToHHMM(inM + total);
-          g.isOvernight = inM + total >= 1440;
-          g.diffMinutes = total;
-          syncManualInputs(gKey);
-          if (wheelControllers[gKey].out) wheelControllers[gKey].out.setValue(g.outTime, true);
-        }
-        return true;
+      function setAmPmBtns(card, which, ampm) {
+        const amBtn = card.querySelector(`[data-role="${which}-am"]`);
+        const pmBtn = card.querySelector(`[data-role="${which}-pm"]`);
+        if (!amBtn || !pmBtn) return;
+        const isAM = ampm === 'AM';
+        amBtn.className = isAM
+          ? 'bg-brand-600 px-2 py-2 text-white transition'
+          : 'px-2 py-2 text-stone-500 transition hover:bg-stone-50';
+        pmBtn.className = !isAM
+          ? 'border-l border-stone-200 bg-brand-600 px-2 py-2 text-white transition'
+          : 'border-l border-stone-200 px-2 py-2 text-stone-500 transition hover:bg-stone-50';
       }
 
-      function buildPresetButtons(containerId, gKey, start, end) {
-        const el = document.getElementById(containerId);
-        let html = '';
-        for (let n = start; n <= end; n++) {
-          html += `<button type="button" data-group="${gKey}" data-cust="${n}" class="preset-cust-btn rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">${n}</button>`;
-        }
-        el.innerHTML = html;
+      function syncRowManualInputs(row) {
+        const card = document.querySelector(`[data-row-id="${row.id}"]`);
+        if (!card) return;
+        const inP = splitHHMM(row.inTime);
+        card.querySelector('[data-role="in-hour"]').value = inP.h12;
+        card.querySelector('[data-role="in-min"]').value = String(inP.m).padStart(2, '0');
+        setAmPmBtns(card, 'in', inP.ampm);
+
+        const outP = splitHHMM(row.outTime);
+        card.querySelector('[data-role="out-hour"]').value = outP.h12;
+        card.querySelector('[data-role="out-min"]').value = String(outP.m).padStart(2, '0');
+        setAmPmBtns(card, 'out', outP.ampm);
       }
 
-      function renderRateChart() {
-        const guestRows = [1, 2, 3, 4];
-        const minCols = [15, 30, 45, 60, 90, 120];
-        document.getElementById('rate-chart-body').innerHTML = guestRows
-          .map((g) => {
-            const cells = minCols
-              .map((m) => `<td class="px-2 py-2.5 text-right"><button type="button" data-chart-g="${g}" data-chart-m="${m}" class="chart-cell rounded-lg px-2 py-1 font-medium text-stone-700 transition hover:bg-brand-50 hover:text-brand-700">${formatINR(g * m * RATE_PER_MIN)}</button></td>`)
-              .join('');
-            return `<tr><td class="py-2.5 pr-3 font-semibold text-stone-900">${g} ${g === 1 ? 'guest' : 'guests'}</td>${cells}</tr>`;
-          })
-          .join('');
-      }
+      function updateRowCalculatedUI(row) {
+        const card = document.querySelector(`[data-row-id="${row.id}"]`);
+        if (!card) return;
+        const b = calcRowBilling(row);
+        const isChild = row.type === 'child';
 
-      function renderGroup(gKey) {
-        const g = state[gKey];
-        const isManual = g.timeMode === 'manual';
-        document.getElementById('wrap-' + gKey + '-manual').classList.toggle('hidden', !isManual);
-        document.getElementById('wrap-' + gKey + '-inout').classList.toggle('hidden', isManual);
-        document.getElementById('btn-' + gKey + '-mode-manual').className = isManual
-          ? 'rounded-md bg-white px-2.5 py-1 text-stone-900 shadow-sm transition'
-          : 'rounded-md px-2.5 py-1 text-stone-500 transition hover:text-stone-800';
-        document.getElementById('btn-' + gKey + '-mode-inout').className = !isManual
-          ? 'rounded-md bg-white px-2.5 py-1 text-stone-900 shadow-sm transition'
-          : 'rounded-md px-2.5 py-1 text-stone-500 transition hover:text-stone-800';
+        card.querySelector('[data-role="row-amt-top"]').textContent = formatINR(b.amt);
+        card.querySelector('[data-role="row-amt-bar"]').textContent = formatINR(b.amt);
+        card.querySelector('[data-role="in-readout"]').textContent = formatHHMM12(row.inTime);
+        card.querySelector('[data-role="out-readout"]').textContent = formatHHMM12(row.outTime) + (row.isOvernight ? ' (+1d)' : '');
+        card.querySelector('[data-role="overnight-badge"]').classList.toggle('hidden', !row.isOvernight);
 
-        const durText = g.diffMinutes >= 60
-          ? formatMinutesHuman(g.diffMinutes) + ' (' + g.diffMinutes + ' mins)'
-          : formatMinutesHuman(g.diffMinutes);
-        const amt = Math.max(0, g.customers) * Math.max(0, g.diffMinutes) * RATE_PER_MIN;
+        const bar = card.querySelector('[data-role="diff-bar"]');
+        const durEl = card.querySelector('[data-role="duration-text"]');
+        const alertEl = card.querySelector('[data-role="min-alert"]');
+        const alertText = card.querySelector('[data-role="min-alert-text"]');
 
-        const isTooShort = g.diffMinutes < MIN_DURATION_MINUTES;
-        const diffBar = document.getElementById(gKey + '-diff-bar');
-        const diffLabel = document.getElementById(gKey + '-diff-label');
-        const durEl = document.getElementById(gKey + '-duration-human');
-        const alertEl = document.getElementById(gKey + '-time-alert');
-
-        if (isTooShort) {
-          diffBar.className = 'mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2 text-xs';
-          diffLabel.className = 'font-semibold text-red-800';
-          durEl.className = 'font-extrabold text-red-700 tabular-nums';
-        } else if (gKey === 'g1') {
-          diffBar.className = 'mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-200/70 bg-brand-50/70 px-3.5 py-2 text-xs';
-          diffLabel.className = 'font-medium text-brand-900';
-          durEl.className = 'font-extrabold text-brand-700 tabular-nums';
+        if (b.isMinBilled) {
+          bar.className = 'mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs';
+          durEl.className = 'font-bold text-amber-800 tabular-nums';
+          durEl.textContent = `${b.actualDurText} (min 30m billed)`;
+          alertText.textContent = `Actual ${formatMinutesHuman(row.diffMinutes)} — minimum 30 mins price (${formatINR(row.count * MIN_DURATION_MINUTES * b.rate)}) applied.`;
+          alertEl.classList.remove('hidden');
         } else {
-          diffBar.className = 'mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs';
-          diffLabel.className = 'font-medium text-stone-700';
-          durEl.className = 'font-extrabold text-stone-800 tabular-nums';
+          bar.className = isChild
+            ? 'mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200/80 bg-sky-50/60 px-3 py-1.5 text-xs'
+            : 'mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-brand-200/70 bg-brand-50/60 px-3 py-1.5 text-xs';
+          durEl.className = isChild ? 'font-bold text-sky-800 tabular-nums' : 'font-bold text-brand-800 tabular-nums';
+          durEl.textContent = b.actualDurText;
+          alertEl.classList.add('hidden');
         }
-        alertEl.classList.toggle('hidden', !isTooShort);
 
-        const subPill = document.getElementById(gKey + '-subtotal-pill');
-        durEl.textContent = durText;
-        document.getElementById(gKey + '-overnight-badge').classList.toggle('hidden', !g.isOvernight);
-        document.getElementById(gKey + '-in-readout').textContent = formatHHMM12(g.inTime);
-        document.getElementById(gKey + '-out-readout').textContent = formatHHMM12(g.outTime) + (g.isOvernight ? ' (+1d)' : '');
-        subPill.textContent = isTooShort ? 'Timing less than 30 min' : formatINR(amt);
-        subPill.className = isTooShort
-          ? 'font-bold text-red-700'
-          : 'font-extrabold text-stone-900 tabular-nums';
-
-        document.querySelectorAll(`.preset-cust-btn[data-group="${gKey}"]`).forEach((btn) => {
-          const active = Number(btn.dataset.cust) === g.customers;
-          btn.classList.toggle('border-brand-500', active);
-          btn.classList.toggle('bg-brand-50', active);
-          btn.classList.toggle('text-brand-700', active);
+        card.querySelectorAll('[data-preset-min]').forEach((btn) => {
+          const active = Number(btn.dataset.presetMin) === row.diffMinutes;
+          btn.classList.toggle('border-brand-500', active && !isChild);
+          btn.classList.toggle('bg-brand-50', active && !isChild);
+          btn.classList.toggle('text-brand-700', active && !isChild);
+          btn.classList.toggle('border-sky-500', active && isChild);
+          btn.classList.toggle('bg-sky-50', active && isChild);
+          btn.classList.toggle('text-sky-700', active && isChild);
         });
-        document.querySelectorAll(`.preset-min[data-g="${gKey}"]`).forEach((btn) => {
-          const active = Number(btn.dataset.presetMin) === g.diffMinutes;
-          btn.classList.toggle('border-brand-500', active);
-          btn.classList.toggle('bg-brand-50', active);
-          btn.classList.toggle('text-brand-700', active);
-        });
-
-        return { amt, durText, range: formatHHMM12(g.inTime) + ' → ' + formatHHMM12(g.outTime) + (g.isOvernight ? ' (+1d)' : '') };
       }
 
-      function renderAll() {
-        const r1 = renderGroup('g1');
-        const r2 = renderGroup('g2');
+      function readRowManualInput(row, card, which) {
+        const hVal = parseInt(card.querySelector(`[data-role="${which}-hour"]`).value, 10);
+        const mVal = parseInt(card.querySelector(`[data-role="${which}-min"]`).value, 10);
+        const isAM = card.querySelector(`[data-role="${which}-am"]`).classList.contains('bg-brand-600');
+        if (!Number.isFinite(hVal) || hVal < 1 || hVal > 12) return;
+        const safeM = Number.isFinite(mVal) ? Math.max(0, Math.min(59, mVal)) : 0;
+        const hhmm = joinHHMM(hVal, safeM, isAM ? 'AM' : 'PM');
+        if (which === 'in') row.inTime = hhmm;
+        else row.outTime = hhmm;
+        const ctrls = wheelControllers[row.id];
+        if (ctrls && ctrls[which]) ctrls[which].setValue(hhmm, false);
+        computeRowDiff(row);
+        updateRowCalculatedUI(row);
+        renderSummary();
+      }
 
-        const totalGuests = Math.max(0, state.g1.customers) + Math.max(0, state.g2.customers);
-        const subtotal = r1.amt + r2.amt;
+      function buildRowCard(row, index) {
+        const isChild = row.type === 'child';
+        const isManual = row.timeMode === 'manual';
+        const rate = isChild ? RATE_CHILD : RATE_ADULT;
+        const title = isChild ? 'Child' : 'Adult';
+        const card = document.createElement('div');
+        card.dataset.rowId = row.id;
+        card.className = isChild
+          ? 'rounded-xl border border-sky-200/80 border-l-4 border-l-sky-500 bg-sky-50/20 p-3.5 transition'
+          : 'rounded-xl border border-stone-200 border-l-4 border-l-brand-500 bg-stone-50/30 p-3.5 transition';
+
+        const presetHtml = PRESET_DURATIONS.map((p) =>
+          `<button type="button" data-preset-min="${p.mins}" class="rounded-md border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50">${p.label}</button>`
+        ).join('');
+
+        const inP = splitHHMM(row.inTime);
+        const outP = splitHHMM(row.outTime);
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${isChild ? 'bg-sky-100 text-sky-800' : 'bg-brand-100 text-brand-800'}">${title}</span>
+              <span class="text-[11px] font-semibold text-stone-500 tabular-nums">₹${rate}/min</span>
+              <span class="text-[11px] text-stone-400">#${index + 1}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span data-role="row-amt-top" class="text-sm font-extrabold text-stone-900 tabular-nums">₹0</span>
+              <button type="button" data-role="remove-row" aria-label="Remove ${title} row" class="flex h-7 w-7 items-center justify-center rounded-lg border border-transparent text-stone-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600" title="Remove row">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-1.5">
+              <span class="mr-1 text-[11px] font-semibold text-stone-600">Count</span>
+              <button type="button" data-role="count-minus" aria-label="Decrease count" class="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-lg font-bold text-stone-700 transition hover:bg-stone-100 active:scale-95">−</button>
+              <input data-role="count-input" type="number" min="1" max="500" step="1" value="${row.count}" class="h-9 w-14 rounded-lg border border-stone-200 bg-white text-center text-base font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:outline-none" />
+              <button type="button" data-role="count-plus" aria-label="Increase count" class="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-lg font-bold text-stone-700 transition hover:bg-stone-100 active:scale-95">+</button>
+            </div>
+
+            <div class="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-0.5 text-[11px] font-semibold">
+              <button type="button" data-role="mode-manual" class="${isManual ? 'rounded-md bg-white px-2.5 py-1 text-stone-900 shadow-sm' : 'rounded-md px-2.5 py-1 text-stone-500 hover:text-stone-800'}">Manual</button>
+              <button type="button" data-role="mode-inout" class="${!isManual ? 'rounded-md bg-white px-2.5 py-1 text-stone-900 shadow-sm' : 'rounded-md px-2.5 py-1 text-stone-500 hover:text-stone-800'}">Wheel</button>
+            </div>
+          </div>
+
+          <!-- Manual Time Inputs -->
+          <div data-role="wrap-manual" class="${isManual ? '' : 'hidden'} mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div class="rounded-lg border border-stone-200 bg-white p-2.5">
+              <div class="mb-1.5 flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-stone-700">In Time</span>
+                <button type="button" data-role="in-now" class="text-[10px] font-semibold text-brand-600 hover:underline">Set Now</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <input data-role="in-hour" type="number" min="1" max="12" step="1" inputmode="numeric" value="${inP.h12}" placeholder="HH" class="h-9 w-full rounded-md border border-stone-200 bg-stone-50/50 px-1.5 text-center text-sm font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:bg-white focus:outline-none" />
+                <span class="text-sm font-bold text-stone-400">:</span>
+                <input data-role="in-min" type="number" min="0" max="59" step="1" inputmode="numeric" value="${String(inP.m).padStart(2, '0')}" placeholder="MM" class="h-9 w-full rounded-md border border-stone-200 bg-stone-50/50 px-1.5 text-center text-sm font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:bg-white focus:outline-none" />
+                <div class="flex shrink-0 overflow-hidden rounded-md border border-stone-200 bg-white text-[11px] font-bold">
+                  <button type="button" data-role="in-am" class="px-2 py-2 transition">AM</button>
+                  <button type="button" data-role="in-pm" class="border-l border-stone-200 px-2 py-2 transition">PM</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-lg border border-stone-200 bg-white p-2.5">
+              <div class="mb-1.5 flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-stone-700">Out Time</span>
+                <button type="button" data-role="out-now" class="text-[10px] font-semibold text-brand-600 hover:underline">Set Now</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <input data-role="out-hour" type="number" min="1" max="12" step="1" inputmode="numeric" value="${outP.h12}" placeholder="HH" class="h-9 w-full rounded-md border border-stone-200 bg-stone-50/50 px-1.5 text-center text-sm font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:bg-white focus:outline-none" />
+                <span class="text-sm font-bold text-stone-400">:</span>
+                <input data-role="out-min" type="number" min="0" max="59" step="1" inputmode="numeric" value="${String(outP.m).padStart(2, '0')}" placeholder="MM" class="h-9 w-full rounded-md border border-stone-200 bg-stone-50/50 px-1.5 text-center text-sm font-bold text-stone-900 tabular-nums focus:border-brand-500 focus:bg-white focus:outline-none" />
+                <div class="flex shrink-0 overflow-hidden rounded-md border border-stone-200 bg-white text-[11px] font-bold">
+                  <button type="button" data-role="out-am" class="px-2 py-2 transition">AM</button>
+                  <button type="button" data-role="out-pm" class="border-l border-stone-200 px-2 py-2 transition">PM</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wheel Time Inputs -->
+          <div data-role="wrap-inout" class="${!isManual ? '' : 'hidden'} mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div class="rounded-lg border border-stone-200 bg-white p-2">
+              <div class="mb-1 flex items-center justify-between px-1">
+                <span class="text-[11px] font-semibold text-stone-700">In: <span data-role="in-readout" class="font-bold text-brand-700 tabular-nums"></span></span>
+                <button type="button" data-role="wheel-in-now" class="text-[10px] font-semibold text-brand-600 hover:underline">Set Now</button>
+              </div>
+              <div data-role="wheel-in" class="relative grid h-[108px] grid-cols-3 overflow-hidden rounded-md border border-stone-200 bg-white">
+                <div class="pointer-events-none absolute inset-x-1 top-1/2 h-[36px] -translate-y-1/2 rounded border border-brand-200 bg-brand-50/80"></div>
+                <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="hour"></div>
+                <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="minute"></div>
+                <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="ampm"></div>
+              </div>
+            </div>
+            <div class="rounded-lg border border-stone-200 bg-white p-2">
+              <div class="mb-1 flex items-center justify-between px-1">
+                <span class="text-[11px] font-semibold text-stone-700">Out: <span data-role="out-readout" class="font-bold text-brand-700 tabular-nums"></span></span>
+                <button type="button" data-role="wheel-out-now" class="text-[10px] font-semibold text-brand-600 hover:underline">Set Now</button>
+              </div>
+              <div data-role="wheel-out" class="relative grid h-[108px] grid-cols-3 overflow-hidden rounded-md border border-stone-200 bg-white">
+                <div class="pointer-events-none absolute inset-x-1 top-1/2 h-[36px] -translate-y-1/2 rounded border border-brand-200 bg-brand-50/80"></div>
+                <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="hour"></div>
+                <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="minute"></div>
+                <div class="wheel-mask wheel-col relative z-10 h-[108px] overflow-y-auto" data-wheel-part="ampm"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Duration Presets -->
+          <div class="mt-2.5 flex flex-wrap gap-1.5">${presetHtml}</div>
+
+          <!-- Duration Bar -->
+          <div data-role="diff-bar" class="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span data-role="overnight-badge" class="hidden rounded-full bg-amber-200/80 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">+1d</span>
+              <span data-role="duration-text" class="tabular-nums">30 mins</span>
+            </div>
+            <span data-role="row-amt-bar" class="font-extrabold text-stone-900 tabular-nums">₹0</span>
+          </div>
+
+          <div data-role="min-alert" role="status" class="hidden mt-1.5 flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 border border-amber-200">
+            <span>⚠</span>
+            <span data-role="min-alert-text">Below 30 mins — minimum 30 mins price applied.</span>
+          </div>
+        `;
+
+        setAmPmBtns(card, 'in', inP.ampm);
+        setAmPmBtns(card, 'out', outP.ampm);
+
+        // Bind events for this row
+        const countInput = card.querySelector('[data-role="count-input"]');
+        countInput.addEventListener('input', () => {
+          const val = parseInt(countInput.value, 10);
+          row.count = Number.isFinite(val) && val >= 0 ? Math.min(500, val) : 0;
+          updateRowCalculatedUI(row);
+          renderSummary();
+        });
+        card.querySelector('[data-role="count-minus"]').addEventListener('click', () => {
+          row.count = Math.max(1, row.count - 1);
+          countInput.value = row.count;
+          updateRowCalculatedUI(row);
+          renderSummary();
+        });
+        card.querySelector('[data-role="count-plus"]').addEventListener('click', () => {
+          row.count = Math.min(500, row.count + 1);
+          countInput.value = row.count;
+          updateRowCalculatedUI(row);
+          renderSummary();
+        });
+
+        card.querySelector('[data-role="remove-row"]').addEventListener('click', () => {
+          delete wheelControllers[row.id];
+          state.rows = state.rows.filter((r) => r.id !== row.id);
+          renderRows();
+          renderSummary();
+        });
+
+        card.querySelector('[data-role="mode-manual"]').addEventListener('click', () => {
+          row.timeMode = 'manual';
+          card.querySelector('[data-role="wrap-manual"]').classList.remove('hidden');
+          card.querySelector('[data-role="wrap-inout"]').classList.add('hidden');
+          card.querySelector('[data-role="mode-manual"]').className = 'rounded-md bg-white px-2.5 py-1 text-stone-900 shadow-sm';
+          card.querySelector('[data-role="mode-inout"]').className = 'rounded-md px-2.5 py-1 text-stone-500 hover:text-stone-800';
+          syncRowManualInputs(row);
+          updateRowCalculatedUI(row);
+        });
+        card.querySelector('[data-role="mode-inout"]').addEventListener('click', () => {
+          row.timeMode = 'inout';
+          card.querySelector('[data-role="wrap-manual"]').classList.add('hidden');
+          card.querySelector('[data-role="wrap-inout"]').classList.remove('hidden');
+          card.querySelector('[data-role="mode-manual"]').className = 'rounded-md px-2.5 py-1 text-stone-500 hover:text-stone-800';
+          card.querySelector('[data-role="mode-inout"]').className = 'rounded-md bg-white px-2.5 py-1 text-stone-900 shadow-sm';
+          updateRowCalculatedUI(row);
+          setTimeout(() => {
+            if (wheelControllers[row.id]) {
+              wheelControllers[row.id].in.setValue(row.inTime, false);
+              wheelControllers[row.id].out.setValue(row.outTime, false);
+            }
+          }, 20);
+        });
+
+        wheelControllers[row.id] = {};
+        ['in', 'out'].forEach((which) => {
+          const hInput = card.querySelector(`[data-role="${which}-hour"]`);
+          const mInput = card.querySelector(`[data-role="${which}-min"]`);
+          hInput.addEventListener('input', () => readRowManualInput(row, card, which));
+          mInput.addEventListener('input', () => readRowManualInput(row, card, which));
+          hInput.addEventListener('change', () => { readRowManualInput(row, card, which); toastIfMinBilled(row); });
+          mInput.addEventListener('change', () => { readRowManualInput(row, card, which); toastIfMinBilled(row); });
+          card.querySelector(`[data-role="${which}-am"]`).addEventListener('click', () => {
+            setAmPmBtns(card, which, 'AM');
+            readRowManualInput(row, card, which);
+            toastIfMinBilled(row);
+          });
+          card.querySelector(`[data-role="${which}-pm"]`).addEventListener('click', () => {
+            setAmPmBtns(card, which, 'PM');
+            readRowManualInput(row, card, which);
+            toastIfMinBilled(row);
+          });
+          card.querySelector(`[data-role="${which}-now"]`).addEventListener('click', () => {
+            const now = getCurrentHHMM();
+            if (which === 'in') row.inTime = now;
+            else row.outTime = now;
+            syncRowManualInputs(row);
+            if (wheelControllers[row.id]?.[which]) wheelControllers[row.id][which].setValue(now, false);
+            computeRowDiff(row);
+            updateRowCalculatedUI(row);
+            renderSummary();
+            if (row.diffMinutes < MIN_DURATION_MINUTES) toastIfMinBilled(row);
+            else showToast(`${title} ${which === 'in' ? 'In' : 'Out'} set to ${formatHHMM12(now)}`);
+          });
+
+          wheelControllers[row.id][which] = createTimeWheel(card.querySelector(`[data-role="wheel-${which}"]`), which === 'in' ? row.inTime : row.outTime, (hhmm) => {
+            if (which === 'in') row.inTime = hhmm;
+            else row.outTime = hhmm;
+            syncRowManualInputs(row);
+            computeRowDiff(row);
+            updateRowCalculatedUI(row);
+            renderSummary();
+            toastIfMinBilled(row);
+          });
+
+          card.querySelector(`[data-role="wheel-${which}-now"]`).addEventListener('click', () => {
+            const now = getCurrentHHMM();
+            if (which === 'in') row.inTime = now;
+            else row.outTime = now;
+            syncRowManualInputs(row);
+            wheelControllers[row.id][which].setValue(now, true);
+            computeRowDiff(row);
+            updateRowCalculatedUI(row);
+            renderSummary();
+            if (row.diffMinutes < MIN_DURATION_MINUTES) toastIfMinBilled(row);
+            else showToast(`${title} ${which === 'in' ? 'In' : 'Out'} set to ${formatHHMM12(now)}`);
+          });
+        });
+
+        card.querySelectorAll('[data-preset-min]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mins = Number(btn.dataset.presetMin);
+            const inM = parseHHMMToMinutes(row.inTime);
+            if (inM !== null) {
+              row.outTime = minutesToHHMM(inM + mins);
+              row.isOvernight = inM + mins >= 1440;
+              row.diffMinutes = mins;
+              syncRowManualInputs(row);
+              if (wheelControllers[row.id]?.out) wheelControllers[row.id].out.setValue(row.outTime, true);
+            }
+            updateRowCalculatedUI(row);
+            renderSummary();
+            toastIfMinBilled(row);
+          });
+        });
+
+        return card;
+      }
+
+      function renderRows() {
+        const container = document.getElementById('entries-list');
+        container.innerHTML = '';
+        if (state.rows.length === 0) {
+          container.innerHTML = '<div class="rounded-xl border border-dashed border-stone-300 bg-stone-50/70 px-4 py-8 text-center text-xs font-medium text-stone-500">No entries yet. Tap <strong class="text-stone-700">+ Add Adult</strong> or <strong class="text-stone-700">+ Add Child</strong> below.</div>';
+          return;
+        }
+        state.rows.forEach((row, i) => {
+          const card = buildRowCard(row, i);
+          container.appendChild(card);
+          updateRowCalculatedUI(row);
+        });
+      }
+
+      function computeTotals() {
+        let totalAdults = 0;
+        let totalChildren = 0;
+        let subtotal = 0;
+        let hasMinBilled = false;
+        const rowBreakdowns = state.rows.map((row) => {
+          const b = calcRowBilling(row);
+          if (row.type === 'child') totalChildren += b.count;
+          else totalAdults += b.count;
+          subtotal += b.amt;
+          if (b.count > 0 && b.isMinBilled) hasMinBilled = true;
+          return { row, b };
+        });
+        const totalGuests = totalAdults + totalChildren;
         const appliedDiscount = Math.min(subtotal, Math.max(0, state.discount || 0));
         const afterDiscount = subtotal - appliedDiscount;
-        const gstAmount = state.gstEnabled ? afterDiscount * (Math.max(0, state.gstRate || 0) / 100) : 0;
+        const gstRate = Math.max(0, state.gstRate || 0);
+        const gstAmount = state.gstEnabled ? Math.round(afterDiscount * (gstRate / 100) * 100) / 100 : 0;
+        const cgst = Math.round((gstAmount / 2) * 100) / 100;
+        const sgst = Math.round((gstAmount - cgst) * 100) / 100;
         const total = afterDiscount + gstAmount;
-        const perCustomer = totalGuests > 0 ? total / totalGuests : 0;
+        const perGuest = totalGuests > 0 ? total / totalGuests : 0;
+        return { rowBreakdowns, totalAdults, totalChildren, totalGuests, subtotal, appliedDiscount, gstRate, gstAmount, cgst, sgst, total, perGuest, hasMinBilled };
+      }
 
-        const g1Short = state.g1.diffMinutes < MIN_DURATION_MINUTES;
-        const g2Short = state.g2.customers > 0 && state.g2.diffMinutes < MIN_DURATION_MINUTES;
-        const hasShortActive = g1Short || g2Short;
+      function renderSummary() {
+        const t = computeTotals();
+        const pillText = t.totalGuests === 0
+          ? '0 guests'
+          : (t.totalChildren > 0 && t.totalAdults > 0
+            ? `${t.totalGuests} guests (${t.totalAdults}A, ${t.totalChildren}C)`
+            : (t.totalChildren > 0
+              ? `${t.totalChildren} ${t.totalChildren === 1 ? 'child' : 'children'}`
+              : `${t.totalAdults} ${t.totalAdults === 1 ? 'adult' : 'adults'}`));
 
-        document.getElementById('summary-guests-pill').textContent = totalGuests + (totalGuests === 1 ? ' guest' : ' guests');
+        document.getElementById('summary-guests-pill').textContent = pillText;
+        document.getElementById('out-total').textContent = formatINR(t.total);
+        document.getElementById('out-per-customer').textContent = formatINR(t.perGuest);
 
-        const totalEl = document.getElementById('out-total');
-        if (hasShortActive) {
-          totalEl.textContent = 'Timing less than 30 min';
-          totalEl.className = 'mt-1 text-2xl font-extrabold tracking-tight text-red-400 sm:text-3xl';
-          document.getElementById('out-per-customer').textContent = '—';
+        const rowsEl = document.getElementById('summary-rows');
+        if (t.rowBreakdowns.length === 0) {
+          rowsEl.innerHTML = '<p class="rounded-xl bg-stone-50 p-3 text-center text-xs text-stone-500">Add an Adult or Child entry to calculate the bill.</p>';
         } else {
-          totalEl.textContent = formatINR(total);
-          totalEl.className = 'mt-1 text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl';
-          document.getElementById('out-per-customer').textContent = formatINR(perCustomer);
+          rowsEl.innerHTML = t.rowBreakdowns.map(({ row, b }, idx) => {
+            const label = row.type === 'child' ? 'Child' : 'Adult';
+            const badgeCls = row.type === 'child' ? 'bg-sky-100 text-sky-800' : 'bg-brand-100 text-brand-800';
+            const minTag = b.isMinBilled ? ' · min 30m billed' : '';
+            return `
+              <div class="rounded-xl bg-stone-50 px-3 py-2.5">
+                <div class="flex items-center justify-between gap-2 text-sm font-semibold text-stone-900">
+                  <span class="flex items-center gap-1.5 min-w-0">
+                    <span class="rounded px-1.5 py-0.5 text-[10px] font-bold ${badgeCls}">${label}</span>
+                    <span class="truncate">× ${b.count} <span class="text-xs font-normal text-stone-500">(#${idx + 1})</span></span>
+                  </span>
+                  <span class="shrink-0 tabular-nums">${formatINR(b.amt)}</span>
+                </div>
+                <p class="mt-0.5 text-[11px] text-stone-500 tabular-nums">${escapeHtml(b.range)} · ${escapeHtml(b.actualDurText)}${minTag} · ₹${b.rate}/min</p>
+              </div>
+            `;
+          }).join('');
         }
 
-        document.getElementById('sum-g1-title').textContent = `Group 1 (${state.g1.customers} ${state.g1.customers === 1 ? 'guest' : 'guests'})`;
-        const sumG1Amt = document.getElementById('sum-g1-amt');
-        sumG1Amt.textContent = g1Short ? 'Timing less than 30 min' : formatINR(r1.amt);
-        sumG1Amt.className = g1Short ? 'text-xs font-bold text-red-600' : 'tabular-nums';
-        document.getElementById('sum-g1-meta').textContent = `${r1.range} · ${r1.durText}`;
+        document.getElementById('out-subtotal').textContent = formatINR(t.subtotal);
+        document.getElementById('row-discount').classList.toggle('hidden', t.appliedDiscount <= 0);
+        document.getElementById('out-discount').textContent = '−' + formatINR(t.appliedDiscount);
 
-        const g2Box = document.getElementById('sum-g2-box');
-        g2Box.classList.toggle('hidden', state.g2.customers <= 0);
-        document.getElementById('sum-g2-title').textContent = `Group 2 (${state.g2.customers} ${state.g2.customers === 1 ? 'guest' : 'guests'})`;
-        const sumG2Amt = document.getElementById('sum-g2-amt');
-        sumG2Amt.textContent = g2Short ? 'Timing less than 30 min' : formatINR(r2.amt);
-        sumG2Amt.className = g2Short ? 'text-xs font-bold text-red-600' : 'tabular-nums';
-        document.getElementById('sum-g2-meta').textContent = `${r2.range} · ${r2.durText}`;
-
-        const subtotalEl = document.getElementById('out-subtotal');
-        subtotalEl.textContent = hasShortActive ? 'Timing less than 30 min' : formatINR(subtotal);
-        subtotalEl.className = hasShortActive ? 'text-xs font-bold text-red-600' : 'font-semibold text-stone-900 tabular-nums';
-
-        document.getElementById('row-discount').classList.toggle('hidden', hasShortActive || appliedDiscount <= 0);
-        document.getElementById('out-discount').textContent = '−' + formatINR(appliedDiscount);
-        document.getElementById('row-gst').classList.toggle('hidden', !state.gstEnabled);
-        document.getElementById('label-gst').textContent = `GST (${state.gstRate}%)`;
-        document.getElementById('out-gst').textContent = hasShortActive ? '—' : formatINR(gstAmount);
+        const halfRate = Math.round((t.gstRate / 2) * 100) / 100;
+        document.getElementById('row-cgst').classList.toggle('hidden', !state.gstEnabled);
+        document.getElementById('row-sgst').classList.toggle('hidden', !state.gstEnabled);
+        document.getElementById('label-cgst').textContent = `CGST (${halfRate}%)`;
+        document.getElementById('label-sgst').textContent = `SGST (${halfRate}%)`;
+        document.getElementById('out-cgst').textContent = formatINR(t.cgst);
+        document.getElementById('out-sgst').textContent = formatINR(t.sgst);
 
         const summaryAlert = document.getElementById('summary-time-alert');
-        const summaryAlertText = document.getElementById('summary-time-alert-text');
-        if (hasShortActive) {
-          const which = g1Short && g2Short ? 'Group 1 & Group 2' : (g1Short ? 'Group 1' : 'Group 2');
-          summaryAlertText.textContent = `${which}: In Time and Out Time must be at least ${MIN_DURATION_MINUTES} minutes apart. Please change the timing.`;
+        if (t.hasMinBilled) {
+          document.getElementById('summary-time-alert-text').textContent = 'One or more rows are below 30 mins — minimum 30 mins price is applied.';
           summaryAlert.classList.remove('hidden');
         } else {
           summaryAlert.classList.add('hidden');
         }
       }
 
-      function bindGroupEvents(gKey, minCust) {
-        const custInput = document.getElementById('input-' + gKey + '-customers');
-        custInput.addEventListener('input', () => {
-          const val = parseInt(custInput.value, 10);
-          state[gKey].customers = Number.isFinite(val) && val >= 0 ? val : 0;
-          renderAll();
-        });
-        document.getElementById('btn-' + gKey + '-minus').addEventListener('click', () => {
-          state[gKey].customers = Math.max(minCust, state[gKey].customers - 1);
-          custInput.value = state[gKey].customers;
-          renderAll();
-        });
-        document.getElementById('btn-' + gKey + '-plus').addEventListener('click', () => {
-          state[gKey].customers = Math.min(500, state[gKey].customers + 1);
-          custInput.value = state[gKey].customers;
-          renderAll();
+      function renderRateChart() {
+        const isChild = state.chartType === 'child';
+        const rate = isChild ? RATE_CHILD : RATE_ADULT;
+        const unitLabel = isChild ? 'child' : 'adult';
+        const unitPlural = isChild ? 'children' : 'adults';
+
+        document.getElementById('btn-chart-adult').className = !isChild
+          ? 'rounded-md bg-white px-2.5 py-1 text-stone-900 shadow-sm transition'
+          : 'rounded-md px-2.5 py-1 text-stone-500 transition hover:text-stone-800';
+        document.getElementById('btn-chart-child').className = isChild
+          ? 'rounded-md bg-white px-2.5 py-1 text-stone-900 shadow-sm transition'
+          : 'rounded-md px-2.5 py-1 text-stone-500 transition hover:text-stone-800';
+        document.getElementById('rate-chart-col-label').textContent = isChild ? 'Children' : 'Adults';
+        document.getElementById('rate-chart-subtitle').textContent = `Tap any cell to apply (₹${rate}/min/${unitLabel} · *min 30 mins billed)`;
+
+        const guestRows = [1, 2, 3, 4];
+        const minCols = [15, 30, 45, 60, 90, 120];
+        document.getElementById('rate-chart-body').innerHTML = guestRows
+          .map((g) => {
+            const cells = minCols
+              .map((m) => {
+                const billed = Math.max(MIN_DURATION_MINUTES, m);
+                return `<td class="px-2 py-2.5 text-right"><button type="button" data-chart-g="${g}" data-chart-m="${m}" class="chart-cell rounded-lg px-2 py-1 font-medium text-stone-700 transition hover:bg-brand-50 hover:text-brand-700">${formatINR(g * billed * rate)}</button></td>`;
+              })
+              .join('');
+            return `<tr><td class="py-2.5 pr-3 font-semibold text-stone-900">${g} ${g === 1 ? unitLabel : unitPlural}</td>${cells}</tr>`;
+          })
+          .join('');
+      }
+
+      function buildReceiptHTML() {
+        const t = computeTotals();
+        const r = state.receipt;
+        const nowStr = formatHHMM12(getCurrentHHMM());
+        const dateStr = getTodayISO();
+        const phone = r.restPhone.trim();
+        const custName = r.customerName.trim();
+        const tableNo = r.tableNo.trim();
+        const receiptNo = r.receiptNo.trim() || 'R-1001';
+
+        const metaRows = [];
+        metaRows.push(`<div class="receipt-row"><span class="r-label">Date</span><span class="r-val">${escapeHtml(dateStr)}</span></div>`);
+        metaRows.push(`<div class="receipt-row"><span class="r-label">Time</span><span class="r-val">${escapeHtml(nowStr)}</span></div>`);
+        metaRows.push(`<div class="receipt-row"><span class="r-label">Receipt No</span><span class="r-val">${escapeHtml(receiptNo)}</span></div>`);
+        if (custName) metaRows.push(`<div class="receipt-row"><span class="r-label">Customer</span><span class="r-val">${escapeHtml(custName)}</span></div>`);
+        if (r.paymentMode) metaRows.push(`<div class="receipt-row"><span class="r-label">Payment</span><span class="r-val">${escapeHtml(r.paymentMode)}</span></div>`);
+        if (tableNo) metaRows.push(`<div class="receipt-row"><span class="r-label">Table number</span><span class="r-val">${escapeHtml(tableNo)}</span></div>`);
+
+        const lineItems = [];
+        t.rowBreakdowns.forEach(({ row, b }) => {
+          if (b.count <= 0) return;
+          const label = row.type === 'child' ? 'Child' : 'Adult';
+          const timeSuffix = b.isMinBilled ? `min 30m (act ${row.diffMinutes}m)` : `${b.billedMinutes} min`;
+          lineItems.push(`<div class="receipt-row"><span class="r-label">${b.count} x ${label} (${b.billedMinutes}m${b.isMinBilled ? '*' : ''})</span><span class="r-val">${formatINRFixed(b.amt)}</span></div>`);
+          lineItems.push(`<div class="receipt-subline">@ ₹${b.rate}/min · ${escapeHtml(b.range)} · ${escapeHtml(timeSuffix)}</div>`);
         });
 
-        document.getElementById(gKey + '-presets').addEventListener('click', (e) => {
-          const btn = e.target.closest('.preset-cust-btn');
-          if (!btn) return;
-          state[gKey].customers = Number(btn.dataset.cust);
-          custInput.value = state[gKey].customers;
-          renderAll();
-        });
+        if (lineItems.length === 0) {
+          lineItems.push('<div class="receipt-row"><span class="r-label">No guests entered</span><span class="r-val">₹0.00</span></div>');
+        }
 
-        document.getElementById('btn-' + gKey + '-mode-manual').addEventListener('click', () => {
-          state[gKey].timeMode = 'manual';
-          syncManualInputs(gKey);
-          computeDiff(gKey);
-          renderAll();
-        });
-        document.getElementById('btn-' + gKey + '-mode-inout').addEventListener('click', () => {
-          state[gKey].timeMode = 'inout';
-          computeDiff(gKey);
-          renderAll();
-          setTimeout(() => {
-            if (wheelControllers[gKey].in) wheelControllers[gKey].in.setValue(state[gKey].inTime, false);
-            if (wheelControllers[gKey].out) wheelControllers[gKey].out.setValue(state[gKey].outTime, false);
-          }, 20);
-        });
+        const totalRows = [];
+        totalRows.push(`<div class="receipt-row"><span class="r-label">SUBTOTAL</span><span class="r-val">${formatINRFixed(t.subtotal)}</span></div>`);
+        if (t.appliedDiscount > 0) {
+          totalRows.push(`<div class="receipt-row"><span class="r-label">DISCOUNT</span><span class="r-val">-${formatINRFixed(t.appliedDiscount)}</span></div>`);
+        }
+        if (state.gstEnabled) {
+          const halfRate = Math.round((t.gstRate / 2) * 100) / 100;
+          totalRows.push(`<div class="receipt-row"><span class="r-label">CGST (${halfRate}%)</span><span class="r-val">${formatINRFixed(t.cgst)}</span></div>`);
+          totalRows.push(`<div class="receipt-row"><span class="r-label">SGST (${halfRate}%)</span><span class="r-val">${formatINRFixed(t.sgst)}</span></div>`);
+        }
+        totalRows.push(`<div class="receipt-row" style="margin-top:4px;font-size:15px;font-weight:700;"><span>TOTAL</span><span class="r-val">${formatINRFixed(t.total)}</span></div>`);
 
-        ['in', 'out'].forEach((which) => {
-          document.getElementById(gKey + '-manual-' + which + '-hour').addEventListener('input', () => readManualInputs(gKey, which));
-          document.getElementById(gKey + '-manual-' + which + '-min').addEventListener('input', () => readManualInputs(gKey, which));
-          document.getElementById(gKey + '-manual-' + which + '-hour').addEventListener('change', () => {
-            readManualInputs(gKey, which);
-            alertIfTooShort(gKey);
-          });
-          document.getElementById(gKey + '-manual-' + which + '-min').addEventListener('change', () => {
-            readManualInputs(gKey, which);
-            alertIfTooShort(gKey);
-          });
-          document.getElementById(gKey + '-manual-' + which + '-am').addEventListener('click', () => {
-            setAmPmButtons(gKey + '-manual-' + which, 'AM');
-            readManualInputs(gKey, which);
-            alertIfTooShort(gKey);
-          });
-          document.getElementById(gKey + '-manual-' + which + '-pm').addEventListener('click', () => {
-            setAmPmButtons(gKey + '-manual-' + which, 'PM');
-            readManualInputs(gKey, which);
-            alertIfTooShort(gKey);
-          });
-          document.getElementById('btn-' + gKey + '-manual-' + which + '-now').addEventListener('click', () => {
-            const now = getCurrentHHMM();
-            if (which === 'in') state[gKey].inTime = now;
-            else state[gKey].outTime = now;
-            syncManualInputs(gKey);
-            if (wheelControllers[gKey][which]) wheelControllers[gKey][which].setValue(now, false);
-            computeDiff(gKey);
-            renderAll();
-            if (state[gKey].diffMinutes < MIN_DURATION_MINUTES) alertIfTooShort(gKey);
-            else showToast(`${gKey.toUpperCase()} ${which === 'in' ? 'In' : 'Out'} set to ${formatHHMM12(now)}`);
-          });
+        const minNote = t.hasMinBilled
+          ? '<p style="font-size:10px;color:#4b5563;text-align:center;margin-top:4px;">*Minimum 30 mins charge applied</p>'
+          : '';
 
-          wheelControllers[gKey][which] = createTimeWheel(`wheel-${gKey}-${which}`, state[gKey][which === 'in' ? 'inTime' : 'outTime'], (hhmm) => {
-            if (which === 'in') state[gKey].inTime = hhmm;
-            else state[gKey].outTime = hhmm;
-            syncManualInputs(gKey);
-            computeDiff(gKey);
-            renderAll();
-            alertIfTooShort(gKey);
-          });
+        return `
+          <div class="receipt-paper">
+            <div style="text-align:center;">
+              <div style="font-size:15px;font-weight:700;letter-spacing:0.03em;">OGGU FINE DINE RESTAURANT</div>
+              <div style="font-size:11px;color:#4b5563;margin-top:2px;">${escapeHtml(RESTAURANT_ADDRESS)}</div>
+              ${phone ? `<div style="font-size:11px;color:#4b5563;">Ph: ${escapeHtml(phone)}</div>` : ''}
+            </div>
+            <hr class="receipt-divider" />
+            ${metaRows.join('')}
+            <hr class="receipt-divider" />
+            ${lineItems.join('')}
+            <hr class="receipt-divider" />
+            ${totalRows.join('')}
+            ${minNote}
+            <hr class="receipt-divider" />
+            <div style="text-align:center;font-size:11px;color:#4b5563;letter-spacing:0.02em;">PLEASE VISIT US AGAIN. THANK YOU</div>
+          </div>
+        `;
+      }
 
-          document.getElementById(`btn-${gKey}-wheel-${which}-now`).addEventListener('click', () => {
-            const now = getCurrentHHMM();
-            if (which === 'in') state[gKey].inTime = now;
-            else state[gKey].outTime = now;
-            syncManualInputs(gKey);
-            wheelControllers[gKey][which].setValue(now, true);
-            computeDiff(gKey);
-            renderAll();
-            if (state[gKey].diffMinutes < MIN_DURATION_MINUTES) alertIfTooShort(gKey);
-            else showToast(`${gKey.toUpperCase()} ${which === 'in' ? 'In' : 'Out'} set to ${formatHHMM12(now)}`);
-          });
-        });
+      function updateReceiptViews() {
+        const html = buildReceiptHTML();
+        document.getElementById('print-receipt-area').innerHTML = html;
+        const modalBody = document.getElementById('modal-receipt-content');
+        if (modalBody) modalBody.innerHTML = html;
+      }
+
+      function openReceiptModal() {
+        updateReceiptViews();
+        const modal = document.getElementById('receipt-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeReceiptModal() {
+        const modal = document.getElementById('receipt-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function triggerPrintBill() {
+        updateReceiptViews();
+        window.print();
+      }
+
+      function addRowAndFocus(type) {
+        const row = createRow(type, 1, 30);
+        state.rows.push(row);
+        renderRows();
+        renderSummary();
+        const card = document.querySelector(`[data-row-id="${row.id}"]`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast(`Added ${type === 'child' ? 'Child' : 'Adult'} entry`);
       }
 
       function bindGlobalEvents() {
-        document.querySelectorAll('.preset-min').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            applyPresetMinutes(btn.dataset.g, Number(btn.dataset.presetMin));
-            renderAll();
-          });
-        });
+        document.getElementById('btn-add-adult').addEventListener('click', () => addRowAndFocus('adult'));
+        document.getElementById('btn-add-child').addEventListener('click', () => addRowAndFocus('child'));
 
         const gstToggle = document.getElementById('toggle-gst');
         const gstRateInput = document.getElementById('input-gst-rate');
+        const discountInput = document.getElementById('input-discount');
+
         gstToggle.addEventListener('change', () => {
           state.gstEnabled = gstToggle.checked;
-          renderAll();
+          renderSummary();
         });
         gstRateInput.addEventListener('input', () => {
           const val = parseFloat(gstRateInput.value);
           state.gstRate = Number.isFinite(val) && val >= 0 ? val : 0;
-          renderAll();
+          renderSummary();
         });
-
-        const discountInput = document.getElementById('input-discount');
         discountInput.addEventListener('input', () => {
           const val = parseFloat(discountInput.value);
           state.discount = Number.isFinite(val) && val >= 0 ? val : 0;
-          renderAll();
+          renderSummary();
         });
 
         document.getElementById('btn-reset-calc').addEventListener('click', () => {
-          const nowMins = parseHHMMToMinutes(getCurrentHHMM()) || 0;
-          ['g1', 'g2'].forEach((k) => {
-            state[k].timeMode = 'manual';
-            state[k].customers = k === 'g1' ? 1 : 0;
-            state[k].inTime = minutesToHHMM(nowMins - 30);
-            state[k].outTime = minutesToHHMM(nowMins);
-            document.getElementById('input-' + k + '-customers').value = state[k].customers;
-            syncManualInputs(k);
-            wheelControllers[k].in.setValue(state[k].inTime, false);
-            wheelControllers[k].out.setValue(state[k].outTime, false);
-            computeDiff(k);
-          });
+          Object.keys(wheelControllers).forEach((k) => delete wheelControllers[k]);
+          state.rows = [];
           state.discount = 0;
           state.gstEnabled = false;
           state.gstRate = 5;
           discountInput.value = 0;
           gstToggle.checked = false;
           gstRateInput.value = 5;
-          renderAll();
+          renderRows();
+          renderSummary();
           showToast('Calculator reset');
         });
 
+        // Receipt details
+        const custNameEl = document.getElementById('input-customer-name');
+        const tableNoEl = document.getElementById('input-table-no');
+        const payModeEl = document.getElementById('input-payment-mode');
+        const receiptNoEl = document.getElementById('input-receipt-no');
+        const restPhoneEl = document.getElementById('input-rest-phone');
+
+        receiptNoEl.value = state.receipt.receiptNo;
+        restPhoneEl.value = state.receipt.restPhone;
+
+        custNameEl.addEventListener('input', () => { state.receipt.customerName = custNameEl.value; });
+        tableNoEl.addEventListener('input', () => { state.receipt.tableNo = tableNoEl.value; });
+        payModeEl.addEventListener('change', () => { state.receipt.paymentMode = payModeEl.value; });
+        receiptNoEl.addEventListener('input', () => { state.receipt.receiptNo = receiptNoEl.value; });
+        restPhoneEl.addEventListener('input', () => {
+          state.receipt.restPhone = restPhoneEl.value;
+          saveLS(LS_KEY_PHONE, restPhoneEl.value);
+        });
+        document.getElementById('btn-new-receipt-no').addEventListener('click', () => {
+          state.receipt.receiptNo = generateReceiptNo();
+          receiptNoEl.value = state.receipt.receiptNo;
+          showToast(`Receipt No: ${state.receipt.receiptNo}`);
+        });
+
+        document.getElementById('btn-preview-bill').addEventListener('click', openReceiptModal);
+        document.getElementById('btn-print-bill').addEventListener('click', triggerPrintBill);
+        document.getElementById('btn-close-modal').addEventListener('click', closeReceiptModal);
+        document.getElementById('btn-modal-close').addEventListener('click', closeReceiptModal);
+        document.getElementById('btn-modal-print').addEventListener('click', triggerPrintBill);
+        document.getElementById('receipt-modal').addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) closeReceiptModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeReceiptModal();
+        });
+
+        document.getElementById('btn-chart-adult').addEventListener('click', () => {
+          state.chartType = 'adult';
+          renderRateChart();
+        });
+        document.getElementById('btn-chart-child').addEventListener('click', () => {
+          state.chartType = 'child';
+          renderRateChart();
+        });
         document.getElementById('rate-chart-body').addEventListener('click', (e) => {
           const btn = e.target.closest('.chart-cell');
           if (!btn) return;
           const g = Number(btn.dataset.chartG);
           const m = Number(btn.dataset.chartM);
-          if (!applyPresetMinutes('g1', m)) return;
-          state.g1.customers = g;
-          document.getElementById('input-g1-customers').value = g;
-          renderAll();
-          showToast(`Loaded ${g} ${g === 1 ? 'guest' : 'guests'} × ${formatMinutesHuman(m)} into Group 1`);
+          const type = state.chartType;
+          let target = state.rows.find((r) => r.type === type);
+          if (!target) {
+            target = createRow(type, g, m);
+            state.rows.push(target);
+          } else {
+            target.count = g;
+            const inM = parseHHMMToMinutes(target.inTime);
+            if (inM !== null) {
+              target.outTime = minutesToHHMM(inM + m);
+              target.isOvernight = inM + m >= 1440;
+              target.diffMinutes = m;
+            }
+          }
+          renderRows();
+          renderSummary();
+          if (m < MIN_DURATION_MINUTES) {
+            toastIfMinBilled(target);
+          } else {
+            const label = type === 'child' ? (g === 1 ? 'child' : 'children') : (g === 1 ? 'adult' : 'adults');
+            showToast(`Set ${g} ${label} × ${formatMinutesHuman(m)}`);
+          }
         });
       }
 
-      // Init
-      buildPresetButtons('g1-presets', 'g1', 1, 10);
-      buildPresetButtons('g2-presets', 'g2', 0, 10);
-      const nowMins = parseHHMMToMinutes(getCurrentHHMM()) || 0;
-      ['g1', 'g2'].forEach((k) => {
-        state[k].inTime = minutesToHHMM(nowMins - 30);
-        state[k].outTime = minutesToHHMM(nowMins);
-        computeDiff(k);
-        syncManualInputs(k);
-      });
+      // Init: start with a single Adult entry (count 1, 30 mins)
+      state.rows = [createRow('adult', 1, 30)];
       renderRateChart();
-      bindGroupEvents('g1', 1);
-      bindGroupEvents('g2', 0);
+      renderRows();
       bindGlobalEvents();
-      renderAll();
+      renderSummary();
     })();
   </script>
 </body>
